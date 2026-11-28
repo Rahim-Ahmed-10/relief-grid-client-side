@@ -23,16 +23,7 @@ import {
 import { useReliefStore } from '@/store/reliefStore';
 import { getPriorityBadgeColor, calculateIncidentPriority } from '@/lib/priority';
 import { IncidentStatus, DisasterType } from '@/lib/types';
-
-function formatIsoDate(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(0, 10);
-}
-
-function formatIsoTime(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(11, 16);
-}
+import { formatNumber, formatIsoDate, formatIsoTime } from '@/lib/format';
 
 function IncidentDetailContent({ id }: { id: string }) {
   const {
@@ -199,13 +190,13 @@ function IncidentDetailContent({ id }: { id: string }) {
           <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center">
             <div className="text-[10px] uppercase font-mono text-slate-400">Affected People</div>
             <div className="text-2xl font-bold text-white font-mono mt-1">
-              {incident.affectedPeopleCount.toLocaleString()}
+              {formatNumber(incident.affectedPeopleCount)}
             </div>
           </div>
           <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center">
             <div className="text-[10px] uppercase font-mono text-slate-400">Displaced</div>
             <div className="text-2xl font-bold text-amber-400 font-mono mt-1">
-              {incident.displacedCount.toLocaleString()}
+              {formatNumber(incident.displacedCount)}
             </div>
           </div>
           <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-center">

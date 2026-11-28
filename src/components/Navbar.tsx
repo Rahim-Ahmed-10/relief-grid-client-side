@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -17,10 +17,13 @@ import {
   ChevronDown,
   Radio,
   PhoneCall,
-  Activity,
-  Layers,
+  LayoutDashboard,
+  LogOut,
+  LogIn,
+  UserPlus,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
+import { useAuth } from '@/context/AuthContext';
 import { Role, DEFAULT_USERS } from '@/lib/types';
 
 const NAV_LINKS = [
@@ -68,8 +71,15 @@ const ROLES_LIST: { role: Role; label: string; description: string; color: strin
 export function Navbar() {
   const pathname = usePathname();
   const { currentRole, currentUser, switchRole, stats } = useReliefStore();
+  const { user, logout } = useAuth();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const activeRoleConfig = ROLES_LIST.find((r) => r.role === currentRole) || ROLES_LIST[0];
 
@@ -166,7 +176,7 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Section: Role Switcher & User Profile */}
+          {/* Right Section: Role Switcher & Auth Actions */}
           <div className="hidden sm:flex items-center gap-3">
             {/* Role Switcher Dropdown */}
             <div className="relative">
@@ -203,7 +213,7 @@ export function Navbar() {
                     <div className="py-1 space-y-1">
                       {ROLES_LIST.map((r) => {
                         const isCurrent = r.role === currentRole;
-                        const user = DEFAULT_USERS[r.role];
+                        const defaultUser = DEFAULT_USERS[r.role];
                         return (
                           <button
                             key={r.role}
@@ -232,7 +242,7 @@ export function Navbar() {
                                 )}
                               </div>
                               <p className="text-[11px] text-slate-400 truncate">
-                                {user.name}
+                                {defaultUser.name}
                               </p>
                               <p className="text-[10px] text-slate-500 mt-0.5">
                                 {r.description}
@@ -247,29 +257,49 @@ export function Navbar() {
               )}
             </div>
 
-            {/* User Avatar & Info */}
-            <div className="hidden xl:flex items-center gap-2.5 pl-2 border-l border-slate-800">
-              <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center flex-shrink-0">
-                {currentUser.avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <UserCheck className="w-4 h-4 text-slate-300" />
-                )}
-              </div>
-              <div className="text-left text-xs leading-tight">
-                <div className="font-semibold text-white truncate max-w-[130px]">
-                  {currentUser.name.split(' ')[0]} {currentUser.name.split(' ').slice(-1)[0]}
+            {/* Auth Actions: Authenticated (Dashboard & Logout) vs Unauthenticated (Sign In & Sign Up) */}
+            {mounted && user ? (
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm shadow-red-950/40 transition-all hover:scale-[1.02]"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5 text-white" />
+                  <span>Dashboard</span>
+                </Link>
+                <button
+                  onClick={logout}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-red-400 hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors"
+                  title="Sign Out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden xl:inline">Logout</span>
+                </button>
+                <div className="hidden 2xl:flex items-center gap-2 pl-1 text-xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                  <span className="text-slate-300 font-medium truncate max-w-[100px]">
+                    {user.name.split(' ')[0]}
+                  </span>
                 </div>
-                <div className="text-[10px] text-slate-400 truncate max-w-[130px]">
-                  {currentUser.district || 'National HQ'}
-                </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900 border border-slate-800 transition-colors"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Sign In</span>
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm shadow-red-950/40 transition-all hover:scale-[1.02]"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-white" />
+                  <span>Sign Up</span>
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -294,6 +324,50 @@ export function Navbar() {
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-6 space-y-4">
+          {/* Mobile Auth Actions */}
+          <div className="pb-3 border-b border-slate-800">
+            {mounted && user ? (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-950/50"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  Command Dashboard
+                </Link>
+                <button
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-red-400"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-slate-400" />
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-950/40"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-white" />
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+
           <div className="space-y-1">
             {NAV_LINKS.map((link) => {
               const Icon = link.icon;
@@ -327,7 +401,7 @@ export function Navbar() {
             <div className="grid grid-cols-1 gap-1.5">
               {ROLES_LIST.map((r) => {
                 const isCurrent = r.role === currentRole;
-                const user = DEFAULT_USERS[r.role];
+                const defaultUser = DEFAULT_USERS[r.role];
                 return (
                   <button
                     key={r.role}
@@ -343,7 +417,7 @@ export function Navbar() {
                   >
                     <div>
                       <div className="font-semibold text-white">{r.label}</div>
-                      <div className="text-[11px] text-slate-400">{user.name}</div>
+                      <div className="text-[11px] text-slate-400">{defaultUser.name}</div>
                     </div>
                     {isCurrent && (
                       <span className="text-[10px] text-red-400 font-mono font-bold">

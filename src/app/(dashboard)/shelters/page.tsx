@@ -24,16 +24,7 @@ import {
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
 import { Shelter, ShelterType, ShelterStatus } from '@/lib/types';
-
-function formatIsoDate(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(0, 10);
-}
-
-function formatIsoTime(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(11, 16);
-}
+import { formatNumber, formatIsoDate, formatIsoTime } from '@/lib/format';
 
 const SHELTER_TYPES: { value: string; label: string }[] = [
   { value: 'ALL', label: 'All Shelter Types' },
@@ -285,14 +276,14 @@ export default function SheltersManagementPage() {
         <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
           <div className="text-[10px] uppercase font-mono text-slate-400">Total Bed Capacity</div>
           <div className="text-2xl font-bold text-white font-mono mt-0.5">
-            {stats.capacityTotal.toLocaleString()}
+            {formatNumber(stats.capacityTotal)}
           </div>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-blue-500/30">
           <div className="text-[10px] uppercase font-mono text-blue-400 font-semibold">Current Occupancy</div>
           <div className="text-2xl font-bold text-blue-400 font-mono mt-0.5">
-            {stats.occupancyTotal.toLocaleString()}
+            {formatNumber(stats.occupancyTotal)}
           </div>
           <div className="text-[10px] text-slate-400 mt-1 font-mono">{stats.overallRatio}% utilized</div>
         </div>
@@ -300,7 +291,7 @@ export default function SheltersManagementPage() {
         <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
           <div className="text-[10px] uppercase font-mono text-emerald-400 font-semibold">Available Spaces</div>
           <div className="text-2xl font-bold text-emerald-400 font-mono mt-0.5">
-            {stats.availableTotal.toLocaleString()}
+            {formatNumber(stats.availableTotal)}
           </div>
           <div className="text-[10px] text-emerald-400 mt-1 font-mono">Capacity Protected</div>
         </div>

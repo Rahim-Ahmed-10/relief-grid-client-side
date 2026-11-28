@@ -22,16 +22,7 @@ import {
 import { useReliefStore } from '@/store/reliefStore';
 import { sortIncidentsByPriority, getPriorityBadgeColor } from '@/lib/priority';
 import { DisasterType, SeverityLevel, IncidentStatus, Incident } from '@/lib/types';
-
-function formatIsoDate(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(0, 10);
-}
-
-function formatIsoTime(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(11, 16);
-}
+import { formatNumber, formatIsoDate, formatIsoTime } from '@/lib/format';
 
 const DISASTER_TYPES: { value: string; label: string }[] = [
   { value: 'ALL', label: 'All Disaster Types' },
@@ -363,7 +354,7 @@ export default function IncidentsListPage() {
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Users className="w-3.5 h-3.5 text-amber-400" />
-                      <strong className="text-white font-mono">{inc.affectedPeopleCount.toLocaleString()}</strong> Affected
+                      <strong className="text-white font-mono">{formatNumber(inc.affectedPeopleCount)}</strong> Affected
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">

@@ -18,6 +18,8 @@ import React, {
   useState,
   useMemo,
   useCallback,
+  useEffect,
+  useRef,
   ReactNode,
 } from 'react';
 import {
@@ -254,6 +256,86 @@ export function ReliefProvider({
   const [volunteers, setVolunteers] = useState<Volunteer[]>(seed.volunteers);
   const [tasks, setTasks] = useState<VolunteerTask[]>(seed.volunteerTasks);
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(seed.activityLogs);
+
+  // --------------------------------------------------------------------------
+  // Hydrate client-only or persisted localStorage state AFTER initial mount
+  // Ensures initial SSR and initial client hydration use identical seed (31 active incidents)
+  // --------------------------------------------------------------------------
+  useEffect(() => {
+    try {
+      if (typeof window === 'undefined') return;
+
+      const STORAGE_VERSION = 'reliefgrid_v3_15_critical';
+      const currentVer = localStorage.getItem('reliefgrid_storage_version');
+      if (currentVer !== STORAGE_VERSION) {
+        // Clear any stale legacy localStorage items from previous test runs
+        localStorage.removeItem('reliefgrid_incidents');
+        localStorage.removeItem('reliefgrid_requests');
+        localStorage.removeItem('reliefgrid_resources');
+        localStorage.removeItem('reliefgrid_shelters');
+        localStorage.removeItem('reliefgrid_role');
+        localStorage.setItem('reliefgrid_storage_version', STORAGE_VERSION);
+        return;
+      }
+
+      const storedIncidents = localStorage.getItem('reliefgrid_incidents');
+      if (storedIncidents) {
+        const parsed = JSON.parse(storedIncidents);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setIncidents(parsed);
+        }
+      }
+      const storedRequests = localStorage.getItem('reliefgrid_requests');
+      if (storedRequests) {
+        const parsed = JSON.parse(storedRequests);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setEmergencyRequests(parsed);
+        }
+      }
+      const storedResources = localStorage.getItem('reliefgrid_resources');
+      if (storedResources) {
+        const parsed = JSON.parse(storedResources);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setResources(parsed);
+        }
+      }
+      const storedShelters = localStorage.getItem('reliefgrid_shelters');
+      if (storedShelters) {
+        const parsed = JSON.parse(storedShelters);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setShelters(parsed);
+        }
+      }
+      const storedRole = localStorage.getItem('reliefgrid_role');
+      if (storedRole && storedRole in DEFAULT_USERS) {
+        const role = storedRole as Role;
+        setCurrentRole(role);
+        setCurrentUser(DEFAULT_USERS[role]);
+      }
+    } catch {
+      // LocalStorage access may fail in private browsing; ignore gracefully
+    }
+  }, []);
+
+  // Sync state changes to localStorage strictly after initial mount
+  const isInitialMount = useRef(true);
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('reliefgrid_incidents', JSON.stringify(incidents));
+        localStorage.setItem('reliefgrid_requests', JSON.stringify(emergencyRequests));
+        localStorage.setItem('reliefgrid_resources', JSON.stringify(resources));
+        localStorage.setItem('reliefgrid_shelters', JSON.stringify(shelters));
+        localStorage.setItem('reliefgrid_role', currentRole);
+      }
+    } catch {
+      // Ignore quota/access errors
+    }
+  }, [incidents, emergencyRequests, resources, shelters, currentRole]);
 
   // --------------------------------------------------------------------------
   // Audit Log Helper
@@ -1131,6 +1213,16 @@ export function ReliefProvider({
     setVolunteers(fresh.volunteers);
     setTasks(fresh.volunteerTasks);
     setActivityLogs(fresh.activityLogs);
+
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('reliefgrid_incidents');
+        localStorage.removeItem('reliefgrid_requests');
+        localStorage.removeItem('reliefgrid_resources');
+        localStorage.removeItem('reliefgrid_shelters');
+        localStorage.removeItem('reliefgrid_role');
+      }
+    } catch {}
 
     logActivity('SYSTEM_RESET', 'SYSTEM', 'master-seed', 'Reset platform state to initial seed baseline.');
   }, [logActivity]);

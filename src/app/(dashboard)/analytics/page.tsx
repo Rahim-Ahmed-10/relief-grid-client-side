@@ -36,6 +36,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { Incident, EmergencyRequest, Shelter, Resource } from '@/lib/types';
+import { formatNumber } from '@/lib/format';
 
 // Palette for rich visual charts
 const COLORS = ['#059669', '#2563eb', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#ea580c', '#4b5563'];
@@ -415,9 +416,9 @@ export default function AnalyticsPage() {
 
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Affected Citizens</p>
-          <p className="text-2xl font-black text-amber-700 mt-1">{stats.totalAffected.toLocaleString()}</p>
+          <p className="text-2xl font-black text-amber-700 mt-1">{formatNumber(stats.totalAffected)}</p>
           <div className="flex items-center justify-between text-xs mt-1.5">
-            <span className="text-red-700 font-semibold">{stats.totalDisplaced.toLocaleString()} Displaced</span>
+            <span className="text-red-700 font-semibold">{formatNumber(stats.totalDisplaced)} Displaced</span>
             <span className="text-slate-400">In Field</span>
           </div>
         </div>
@@ -427,7 +428,7 @@ export default function AnalyticsPage() {
           <p className="text-2xl font-black text-emerald-700 mt-1">{stats.overallOccupancyRate}%</p>
           <div className="flex items-center justify-between text-xs mt-1.5">
             <span className="text-slate-600 font-medium">
-              {stats.totalShelterOccupancy.toLocaleString()} / {stats.totalShelterCapacity.toLocaleString()}
+              {formatNumber(stats.totalShelterOccupancy)} / {formatNumber(stats.totalShelterCapacity)}
             </span>
             <span className="text-emerald-700 font-semibold">Beds</span>
           </div>
@@ -679,11 +680,11 @@ export default function AnalyticsPage() {
                       <Package className="w-4 h-4 text-emerald-600 shrink-0" />
                       {res.name}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold">{res.total.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-right font-mono font-semibold">{formatNumber(res.total)}</td>
                     <td className="px-4 py-3 text-right font-mono font-bold text-emerald-700">
-                      {res.available.toLocaleString()}
+                      {formatNumber(res.available)}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-amber-700">{res.allocated.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-right font-mono text-amber-700">{formatNumber(res.allocated)}</td>
                     <td className="px-4 py-3 w-44">
                       <div className="flex items-center gap-2">
                         <div className="flex-1 bg-slate-100 h-2 rounded-full overflow-hidden">

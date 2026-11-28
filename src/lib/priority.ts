@@ -310,7 +310,10 @@ export function sortEmergencyRequestsByPriority(
     // Tie-breaker: earlier requestedAt comes first
     const timeA = new Date(a.requestedAt || a.createdAt).getTime();
     const timeB = new Date(b.requestedAt || b.createdAt).getTime();
-    return direction === 'desc' ? timeA - timeB : timeB - timeA;
+    if (timeA !== timeB) {
+      return direction === 'desc' ? timeA - timeB : timeB - timeA;
+    }
+    return a.id.localeCompare(b.id);
   });
 }
 
@@ -339,6 +342,9 @@ export function sortIncidentsByPriority(
     // Tie-breaker: earlier reportedAt comes first
     const timeA = new Date(a.reportedAt || a.createdAt).getTime();
     const timeB = new Date(b.reportedAt || b.createdAt).getTime();
-    return direction === 'desc' ? timeA - timeB : timeB - timeA;
+    if (timeA !== timeB) {
+      return direction === 'desc' ? timeA - timeB : timeB - timeA;
+    }
+    return a.id.localeCompare(b.id);
   });
 }

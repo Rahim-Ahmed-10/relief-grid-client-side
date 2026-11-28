@@ -9,7 +9,6 @@ import {
   Lock,
   Mail,
   Phone,
-  MapPin,
   Building2,
   HeartHandshake,
   Users,
@@ -17,7 +16,10 @@ import {
   ArrowRight,
   Radio,
   CheckCircle2,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { useReliefStore } from '@/store/reliefStore';
 import { Role, DEFAULT_USERS } from '@/lib/types';
 
@@ -41,27 +43,6 @@ const DISTRICT_OPTIONS = [
 
 const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: string; desc: string }[] = [
   {
-    role: 'VOLUNTEER',
-    label: 'Frontline Volunteer',
-    badge: 'Rapid Rescue & First Aid',
-    color: 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300',
-    desc: 'Swift rescue boat crew, emergency medical nursing, and food distribution.',
-  },
-  {
-    role: 'SHELTER_MANAGER',
-    label: 'Shelter Manager',
-    badge: 'School & Cyclone Shelter',
-    color: 'bg-amber-950/40 border-amber-500/40 text-amber-300',
-    desc: 'Evacuee intake register, bed allocation, and humanitarian facilities safety.',
-  },
-  {
-    role: 'ORGANIZATION',
-    label: 'Relief Organization',
-    badge: 'NGO / Gov Logistics',
-    color: 'bg-purple-950/40 border-purple-500/40 text-purple-300',
-    desc: 'Inventory consignments, warehouse dispatch, and zero over-allocation.',
-  },
-  {
     role: 'COORDINATOR',
     label: 'Emergency Coordinator',
     badge: 'Field Ops Center',
@@ -75,51 +56,113 @@ const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: strin
     color: 'bg-red-950/40 border-red-500/40 text-red-300',
     desc: 'Strategic inter-agency authority and platform security.',
   },
+  {
+    role: 'ORGANIZATION',
+    label: 'Relief Organization',
+    badge: 'NGO / Gov Logistics',
+    color: 'bg-purple-950/40 border-purple-500/40 text-purple-300',
+    desc: 'Inventory consignments, warehouse dispatch, and zero over-allocation.',
+  },
+  {
+    role: 'SHELTER_MANAGER',
+    label: 'Shelter Manager',
+    badge: 'School & Cyclone Shelter',
+    color: 'bg-amber-950/40 border-amber-500/40 text-amber-300',
+    desc: 'Evacuee intake register, bed allocation, and humanitarian facilities safety.',
+  },
+  {
+    role: 'VOLUNTEER',
+    label: 'Frontline Volunteer',
+    badge: 'Rapid Rescue & First Aid',
+    color: 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300',
+    desc: 'Swift rescue boat crew, emergency medical nursing, and food distribution.',
+  },
 ];
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { register, setDemoSession } = useAuth();
   const { switchRole, setCurrentUser } = useReliefStore();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('+8801');
-  const [selectedRole, setSelectedRole] = useState<Role>('VOLUNTEER');
+  const [selectedRole, setSelectedRole] = useState<'coordinator' | 'admin'>('coordinator');
   const [district, setDistrict] = useState('Sylhet');
-  const [orgOrShelterName, setOrgOrShelterName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Quick 1-click join demo
   const handleQuickJoin = (role: Role) => {
     switchRole(role);
+    const demoUser = DEFAULT_USERS[role];
+    setCurrentUser(demoUser);
+    setDemoSession({
+      name: demoUser.name,
+      email: demoUser.email,
+      role: role.toLowerCase(),
+      district: demoUser.district,
+      badge: demoUser.badge,
+    });
     router.push('/dashboard');
   };
 
   // Standard registration submit
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
+
+    if (!fullName.trim()) {
+      setErrorMessage('Please enter your full name.');
+      return;
+    }
+
+    if (!email.trim()) {
+      setErrorMessage('Please enter your official email address.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setErrorMessage('Password must be at least 6 characters long.');
+      return;
+    }
+
     if (password !== confirmPassword) {
-      alert('Passwords do not match. Please verify your password entries.');
+      setErrorMessage('Passwords do not match. Please re-enter your password.');
       return;
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      switchRole(selectedRole);
-      setCurrentUser({
-        id: `user-registered-${Date.now()}`,
-        name: fullName.trim() || DEFAULT_USERS[selectedRole].name,
-        email: email.trim() || DEFAULT_USERS[selectedRole].email,
+
+    try {
+      const res = await register({
+        name: fullName.trim(),
+        email: email.trim(),
+        password,
         role: selectedRole,
-        phone: phone.trim() || '+8801700000000',
         district,
-        badge: `${selectedRole} - ${district}`,
+        phone: phone.trim(),
       });
+
+      if (res.success) {
+        // Sync store role
+        if (selectedRole === 'admin') {
+          switchRole('ADMIN');
+        } else {
+          switchRole('COORDINATOR');
+        }
+        router.push('/dashboard');
+      } else {
+        setErrorMessage(res.message || 'Registration failed. Please check the entered data.');
+        setIsLoading(false);
+      }
+    } catch (err) {
+      console.error('Registration submit error:', err);
+      setErrorMessage('An unexpected error occurred during registration. Please try again.');
       setIsLoading(false);
-      router.push('/dashboard');
-    }, 300);
+    }
   };
 
   return (
@@ -141,13 +184,219 @@ export default function RegisterPage() {
             Register for ReliefGrid Disaster Network
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Join the national response ecosystem. Onboard your volunteer unit, NGO warehouse,
-            or emergency shelter into Bangladesh&apos;s unified coordination grid.
+            Join the national response ecosystem. Onboard as an authorized Emergency Coordinator
+            or Administrator into Bangladesh&apos;s unified crisis command grid.
           </p>
         </div>
 
         {/* ===================================================================
-            ONE-CLICK QUICK JOIN DEMO BUTTONS (5 Roles)
+            SECTION 1: STANDARD REGISTRATION FORM (Connected to API)
+        =================================================================== */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-red-400" />
+              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                Official Responder Registration
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-slate-400 bg-slate-950/80 border border-slate-800 px-2.5 py-0.5 rounded-full">
+              Verified Auth Required
+            </span>
+          </div>
+
+          {/* Error Alert Message */}
+          {errorMessage && (
+            <div className="mb-4 p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <span className="font-semibold text-white">Registration Notice: </span>
+                <span>{errorMessage}</span>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleRegisterSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Full Name */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="e.g. Commander Rafiqul Hasan"
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                />
+              </div>
+
+              {/* Official Email */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Official / Contact Email
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="rafiqul.ops@modmr.gov.bd"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Phone Number */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Emergency Mobile Phone (+880)
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+8801711223344"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* District of Operation */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  District of Operation / Headquarters
+                </label>
+                <select
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                >
+                  {DISTRICT_OPTIONS.map((d) => (
+                    <option key={d} value={d}>
+                      {d} District
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Designated Role */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Designated Coordination Role
+                </label>
+                <select
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value as 'coordinator' | 'admin')}
+                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                >
+                  <option value="coordinator">Emergency Coordinator (Regional Ops Commander)</option>
+                  <option value="admin">System Admin (National Director / MoDMR)</option>
+                </select>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Create Password (min 6 characters)
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="••••••••••••"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Confirm Password */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="••••••••••••"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Terms notice */}
+            <p className="text-[11px] text-slate-400 leading-relaxed pt-2">
+              By registering, you commit to upholding the humanitarian principles of impartiality,
+              accurate capacity reporting, and zero diversion of emergency relief goods under Bangladesh
+              Disaster Management regulations.
+            </p>
+
+            {/* Submit Button with Loading Spinner */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <span>Provisioning Responder Credentials on Server...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Complete Registration & Open Command Dashboard</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Toggle link to Login */}
+          <div className="mt-4 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
+            Already hold an authorized responder credential?{' '}
+            <Link href="/login" className="font-semibold text-red-400 hover:text-red-300 underline">
+              Sign In to Your Account
+            </Link>
+          </div>
+        </div>
+
+        {/* ===================================================================
+            SECTION 2: ONE-CLICK QUICK JOIN DEMO BUTTONS
         =================================================================== */}
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
@@ -186,196 +435,9 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* ===================================================================
-            STANDARD REGISTRATION FORM
-        =================================================================== */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-800">
-            <UserCheck className="w-4 h-4 text-slate-400" />
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-              Complete Official Responder Registration
-            </h2>
-          </div>
-
-          <form onSubmit={handleRegisterSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Full Name */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Tanvir Ahmed Chowdhury"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                />
-              </div>
-
-              {/* Official Email */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Official / Contact Email
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tanvir.volunteer@gmail.com"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  />
-                </div>
-              </div>
-
-              {/* Phone Number */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Emergency Mobile Phone (+880)
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Phone className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+8801711223344"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
-                  />
-                </div>
-              </div>
-
-              {/* District of Operation */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  District of Operation / Headquarters
-                </label>
-                <select
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                >
-                  {DISTRICT_OPTIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {d} District
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Desired Role */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Primary Coordination Role
-                </label>
-                <select
-                  value={selectedRole}
-                  onChange={(e) => setSelectedRole(e.target.value as Role)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                >
-                  <option value="VOLUNTEER">Volunteer (Frontline Rescue & Distribution)</option>
-                  <option value="SHELTER_MANAGER">Shelter Manager (School / Cyclone Shelter)</option>
-                  <option value="ORGANIZATION">Relief Organization (NGO / Gov Stockpile)</option>
-                  <option value="COORDINATOR">Emergency Coordinator (Field Ops Center)</option>
-                  <option value="ADMIN">System Admin (National Director / MoDMR)</option>
-                </select>
-              </div>
-
-              {/* Organization or Shelter Affiliation */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Affiliated Organization / Shelter Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={orgOrShelterName}
-                  onChange={(e) => setOrgOrShelterName(e.target.value)}
-                  placeholder="e.g. BDRCS Sylhet Unit / Tahirpur Shelter"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                />
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Create Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  />
-                </div>
-              </div>
-
-              {/* Confirm Password */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Terms notice */}
-            <p className="text-[11px] text-slate-400 leading-relaxed pt-2">
-              By registering, you commit to upholding the humanitarian principles of impartiality,
-              accurate capacity reporting, and zero diversion of emergency relief goods under Bangladesh
-              Disaster Management regulations.
-            </p>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <>Provisioning Responder Credentials...</>
-              ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  Complete Registration & Open Command Dashboard
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Login Link */}
-          <div className="mt-4 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
-            Already hold an authorized responder credential?{' '}
-            <Link href="/login" className="font-semibold text-red-400 hover:text-red-300 underline">
-              Sign In to Your Account
-            </Link>
-          </div>
+        {/* Emergency Info Footer */}
+        <div className="text-center text-xs text-slate-500">
+          Official Bangladesh Disaster Response Network • 24/7 Security Auditing Enabled
         </div>
       </div>
     </div>

@@ -11,12 +11,16 @@ import {
   ArrowRight,
   Radio,
   PhoneCall,
-  CheckCircle2,
   Building2,
   HeartHandshake,
   Users,
   Compass,
+  AlertCircle,
+  Loader2,
+  KeyRound,
+  CheckCircle2,
 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { useReliefStore } from '@/store/reliefStore';
 import { Role, DEFAULT_USERS } from '@/lib/types';
 
@@ -34,17 +38,6 @@ interface DemoRoleConfig {
 
 const DEMO_ROLES: DemoRoleConfig[] = [
   {
-    role: 'ADMIN',
-    title: 'System Admin',
-    badge: 'MoDMR National Director',
-    user: DEFAULT_USERS.ADMIN,
-    desc: 'National command authority, full security privileges, and strategic inter-agency oversight.',
-    color: 'text-red-400',
-    bg: 'bg-red-950/30 hover:bg-red-900/40',
-    border: 'border-red-500/30 hover:border-red-500/60',
-    icon: Shield,
-  },
-  {
     role: 'COORDINATOR',
     title: 'Emergency Coordinator',
     badge: 'Sylhet Ops Commander',
@@ -54,6 +47,17 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     bg: 'bg-blue-950/30 hover:bg-blue-900/40',
     border: 'border-blue-500/30 hover:border-blue-500/60',
     icon: Compass,
+  },
+  {
+    role: 'ADMIN',
+    title: 'System Admin',
+    badge: 'MoDMR National Director',
+    user: DEFAULT_USERS.ADMIN,
+    desc: 'National command authority, full security privileges, and strategic inter-agency oversight.',
+    color: 'text-red-400',
+    bg: 'bg-red-950/30 hover:bg-red-900/40',
+    border: 'border-red-500/30 hover:border-red-500/60',
+    icon: Shield,
   },
   {
     role: 'ORGANIZATION',
@@ -92,37 +96,75 @@ const DEMO_ROLES: DemoRoleConfig[] = [
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login, setDemoSession } = useAuth();
   const { currentRole, switchRole, setCurrentUser } = useReliefStore();
 
-  const [selectedRole, setSelectedRole] = useState<Role>(currentRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // One-click demo login handler
+  // Fill pre-seeded credentials for rapid testing
+  const handleAutoFill = (roleEmail: string, rolePass: string) => {
+    setEmail(roleEmail);
+    setPassword(rolePass);
+    setErrorMessage(null);
+  };
+
+  // Instant demo access
   const handleDemoLogin = (role: Role) => {
     switchRole(role);
+    const demoUser = DEFAULT_USERS[role];
+    setCurrentUser(demoUser);
+    setDemoSession({
+      name: demoUser.name,
+      email: demoUser.email,
+      role: role.toLowerCase(),
+      district: demoUser.district,
+      badge: demoUser.badge,
+    });
     router.push('/dashboard');
   };
 
-  // Standard email/password submit
-  const handleStandardSubmit = (e: React.FormEvent) => {
+  // Standard API Login
+  const handleStandardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
+
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setErrorMessage('Please enter your official email address.');
+      return;
+    }
+
+    if (!password) {
+      setErrorMessage('Please enter your password.');
+      return;
+    }
+
     setIsLoading(true);
 
-    setTimeout(() => {
-      switchRole(selectedRole);
-      if (email.trim()) {
-        const baseUser = DEFAULT_USERS[selectedRole];
-        setCurrentUser({
-          ...baseUser,
-          email: email.trim(),
-        });
+    try {
+      const res = await login(cleanEmail, password);
+
+      if (res.success) {
+        // Synchronize store role perspective if matching
+        if (cleanEmail.toLowerCase().includes('admin')) {
+          switchRole('ADMIN');
+        } else {
+          switchRole('COORDINATOR');
+        }
+        router.push('/dashboard');
+      } else {
+        setErrorMessage(res.message || 'Authentication failed. Please check your credentials.');
+        setIsLoading(false);
       }
+    } catch (err) {
+      console.error('Login submit error:', err);
+      setErrorMessage('An unexpected error occurred during login. Please try again.');
       setIsLoading(false);
-      router.push('/dashboard');
-    }, 300);
+    }
   };
 
   return (
@@ -145,18 +187,167 @@ export default function LoginPage() {
             Disaster Operations Portal Login
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Access the national crisis coordination command. Choose a pre-authorized demo role or
-            enter your verified credentials below.
+            Access the national crisis coordination command. Sign in with verified responder credentials
+            or select a pre-authorized demo role below.
           </p>
         </div>
 
         {/* ===================================================================
-            SECTION 1: ONE-CLICK DEMO LOGIN (All 5 Roles)
+            SECTION 1: STANDARD EMAIL & PASSWORD FORM (Connected to API)
         =================================================================== */}
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-red-400 animate-pulse" />
+              <Lock className="w-4 h-4 text-red-400" />
+              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                Verified Responder Sign In
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-slate-400 bg-slate-950/80 border border-slate-800 px-2.5 py-0.5 rounded-full">
+              JWT Protected API
+            </span>
+          </div>
+
+          {/* Error Alert Message */}
+          {errorMessage && (
+            <div className="mb-4 p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <span className="font-semibold text-white">Authentication Notice: </span>
+                <span>{errorMessage}</span>
+              </div>
+            </div>
+          )}
+
+          <form onSubmit={handleStandardSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Email Address */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Official Email Address
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="coordinator@reliefgrid.bd"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Secure Password
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Lock className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errorMessage) setErrorMessage(null);
+                    }}
+                    placeholder="••••••••••••"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-mono"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Auto-Fill Pre-Seeded Credentials */}
+            <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1.5 text-slate-400">
+                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <span className="font-semibold text-slate-300">Quick Test Credentials:</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleAutoFill('coordinator@reliefgrid.bd', 'Coordinator@123')}
+                  className="px-2.5 py-1 rounded-lg bg-blue-950/60 hover:bg-blue-900/60 border border-blue-500/40 text-[11px] font-mono text-blue-300 transition-colors"
+                >
+                  Fill Coordinator
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAutoFill('admin@reliefgrid.bd', 'Admin@123')}
+                  className="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 text-[11px] font-mono text-red-300 transition-colors"
+                >
+                  Fill Admin
+                </button>
+              </div>
+            </div>
+
+            {/* Remember Me & Helpline */}
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="rounded bg-slate-950 border-slate-700 text-red-600 focus:ring-red-500"
+                />
+                <span>Keep session active during disaster operations</span>
+              </label>
+              <a
+                href="tel:1090"
+                className="text-red-400 hover:text-red-300 transition-colors flex items-center gap-1 font-mono"
+              >
+                <PhoneCall className="w-3 h-3" />
+                Helpline: 1090
+              </a>
+            </div>
+
+            {/* Submit Button with Loading Spinner */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <span>Authenticating with Command Grid...</span>
+                </>
+              ) : (
+                <>
+                  <UserCheck className="w-4 h-4" />
+                  <span>Sign In to ReliefGrid Command Center</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {/* Toggle link to Register */}
+          <div className="mt-4 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
+            Don&apos;t have an operational account yet?{' '}
+            <Link href="/register" className="font-semibold text-red-400 hover:text-red-300 underline">
+              Register for ReliefGrid Command
+            </Link>
+          </div>
+        </div>
+
+        {/* ===================================================================
+            SECTION 2: ONE-CLICK DEMO LOGIN (All 5 Roles)
+        =================================================================== */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
               <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
                 One-Click Instant Demo Login
               </h2>
@@ -209,124 +400,6 @@ export default function LoginPage() {
                 </button>
               );
             })}
-          </div>
-        </div>
-
-        {/* ===================================================================
-            SECTION 2: STANDARD EMAIL & PASSWORD FORM
-        =================================================================== */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
-          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-800">
-            <Lock className="w-4 h-4 text-slate-400" />
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-              Standard Verified Operator Sign In
-            </h2>
-          </div>
-
-          <form onSubmit={handleStandardSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Email Address */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Official Email / Username
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. tariqul.islam@modmr.gov.bd"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Secure Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Target Role Selector */}
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Designated Operational Role
-              </label>
-              <select
-                value={selectedRole}
-                onChange={(e) => setSelectedRole(e.target.value as Role)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-              >
-                <option value="ADMIN">System Admin (National Director - MoDMR)</option>
-                <option value="COORDINATOR">Emergency Coordinator (Regional Ops Commander)</option>
-                <option value="ORGANIZATION">Relief Organization (BDRCS / BRAC Partner)</option>
-                <option value="SHELTER_MANAGER">Shelter Manager (Cyclone Shelter Commander)</option>
-                <option value="VOLUNTEER">Frontline Volunteer (Rapid Rescue & Aid)</option>
-              </select>
-            </div>
-
-            {/* Remember Me & Helpline */}
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded bg-slate-950 border-slate-700 text-red-600 focus:ring-red-500"
-                />
-                <span>Keep session active during crisis</span>
-              </label>
-              <a
-                href="tel:1090"
-                className="text-red-400 hover:text-red-300 transition-colors flex items-center gap-1 font-mono"
-              >
-                <PhoneCall className="w-3 h-3" />
-                Helpline: 1090
-              </a>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <>Authenticating with Command Grid...</>
-              ) : (
-                <>
-                  <UserCheck className="w-4 h-4" />
-                  Sign In to ReliefGrid Command Center
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Registration link */}
-          <div className="mt-4 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
-            Need to register a new organization, shelter, or volunteer squad?{' '}
-            <Link href="/register" className="font-semibold text-red-400 hover:text-red-300 underline">
-              Create a Verified Account
-            </Link>
           </div>
         </div>
 

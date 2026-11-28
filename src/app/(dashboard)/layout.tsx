@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Shield,
   LayoutDashboard,
@@ -28,7 +28,9 @@ import {
   Compass,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
+import { useAuth } from '@/context/AuthContext';
 import { Role, DEFAULT_USERS, Permission } from '@/lib/types';
+import { formatNumber } from '@/lib/format';
 
 interface NavItem {
   href: string;
@@ -128,11 +130,25 @@ const ROLES_SELECT: { role: Role; label: string; badge: string; color: string }[
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { currentRole, currentUser, switchRole, stats, activityLogs, emergencyRequests, incidents } = useReliefStore();
+  const { user, loading, logout } = useAuth();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Protect dashboard routes: redirect unauthenticated users to /login on client after mount
+  useEffect(() => {
+    if (mounted && !loading && !user) {
+      router.replace('/login');
+    }
+  }, [mounted, loading, user, router]);
 
   // Active role config
   const roleConfig = ROLES_SELECT.find((r) => r.role === currentRole) || ROLES_SELECT[0];
@@ -159,7 +175,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       list.push({
         id: `notif-inc-${inc.id}`,
         title: `Red Alert: ${inc.title}`,
-        desc: `${inc.location.district} - ${inc.affectedPeopleCount.toLocaleString()} affected, water rising.`,
+        desc: `${inc.location.district} - ${formatNumber(inc.affectedPeopleCount)} affected, water rising.`,
         type: 'alert',
         time: 'Escalated',
       });
@@ -304,8 +320,8 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-white truncate">{currentUser.name}</div>
-                <div className="text-[10px] text-slate-400 truncate">{currentUser.badge || currentUser.district}</div>
+                <div className="text-xs font-bold text-white truncate">{user?.name || currentUser.name}</div>
+                <div className="text-[10px] text-slate-400 truncate">{user?.district || currentUser.badge || currentUser.district}</div>
               </div>
             </div>
           </div>
@@ -327,6 +343,18 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               <ExternalLink className="w-3 h-3 text-slate-400" />
             </Link>
           </div>
+
+          {/* Sign Out of Ops */}
+          <button
+            onClick={() => {
+              logout();
+              router.push('/login');
+            }}
+            className="w-full py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-red-950/80 border border-slate-800 hover:border-red-800/60 text-slate-400 hover:text-red-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out of Ops</span>
+          </button>
         </div>
       </aside>
 
@@ -492,7 +520,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               )}
             </div>
 
-            {/* User Profile Pill */}
+            {/* User Profile Pill & Topbar Sign Out */}
             <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-800">
               <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden">
                 {currentUser.avatar ? (
@@ -503,9 +531,19 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                 )}
               </div>
               <div className="text-left text-xs leading-tight">
-                <div className="font-bold text-white truncate max-w-[120px]">{currentUser.name.split(' ')[0]}</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate max-w-[120px]">{currentRole}</div>
+                <div className="font-bold text-white truncate max-w-[120px]">{user?.name ? user.name.split(' ')[0] : currentUser.name.split(' ')[0]}</div>
+                <div className="text-[10px] text-slate-400 font-mono truncate max-w-[120px]">{user?.role?.toUpperCase() || currentRole}</div>
               </div>
+              <button
+                onClick={() => {
+                  logout();
+                  router.push('/login');
+                }}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors ml-1"
+                title="Sign Out of Operations"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
         </header>

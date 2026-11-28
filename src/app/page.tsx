@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -29,17 +29,7 @@ import {
 import { useReliefStore } from '@/store/reliefStore';
 import { sortIncidentsByPriority, getPriorityBadgeColor } from '@/lib/priority';
 import { Role, DEFAULT_USERS, ROLE_PERMISSIONS, DisasterType } from '@/lib/types';
-
-// Helper for stable date and time formatting without non-deterministic system clock calls during SSR
-function formatIsoDate(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(0, 10);
-}
-
-function formatIsoTime(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(11, 16);
-}
+import { formatNumber, formatIsoDate, formatIsoTime } from '@/lib/format';
 
 export default function HomePage() {
   const {
@@ -54,6 +44,11 @@ export default function HomePage() {
   } = useReliefStore();
 
   const [selectedRoleTab, setSelectedRoleTab] = useState<Role>(currentRole);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Top 6 highest priority incidents
   const highPriorityIncidents = useMemo(() => {
@@ -323,10 +318,10 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="text-3xl font-extrabold text-white font-mono tracking-tight">
-                {stats.totalAffected.toLocaleString()}
+                {formatNumber(stats.totalAffected)}
               </div>
               <div className="mt-2 text-[11px] text-slate-400 truncate">
-                <strong className="text-slate-200">{stats.totalDisplaced.toLocaleString()}</strong> displaced citizens
+                <strong className="text-slate-200">{formatNumber(stats.totalDisplaced)}</strong> displaced citizens
               </div>
             </div>
 
@@ -483,13 +478,13 @@ export default function HomePage() {
                     <div className="bg-slate-950/60 p-1.5 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 uppercase font-mono">Affected</div>
                       <div className="font-bold text-white font-mono">
-                        {inc.affectedPeopleCount.toLocaleString()}
+                        {formatNumber(inc.affectedPeopleCount)}
                       </div>
                     </div>
                     <div className="bg-slate-950/60 p-1.5 rounded-lg border border-slate-800">
                       <div className="text-[10px] text-slate-400 uppercase font-mono">Displaced</div>
                       <div className="font-bold text-amber-400 font-mono">
-                        {inc.displacedCount.toLocaleString()}
+                        {formatNumber(inc.displacedCount)}
                       </div>
                     </div>
                     <div className="bg-slate-950/60 p-1.5 rounded-lg border border-slate-800">

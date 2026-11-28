@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import { Incident, Shelter, SeverityLevel, ShelterStatus } from '@/lib/types';
 import { AlertTriangle, Home, Users, ArrowUpRight, Phone, ShieldCheck, MapPin } from 'lucide-react';
+import { formatNumber } from '@/lib/format';
 
 interface ReliefMapProps {
   incidents: Incident[];
@@ -216,13 +217,13 @@ export default function ReliefMap({
                       <div>
                         <span className="text-slate-400 block text-[10px]">Affected</span>
                         <span className="font-bold text-slate-800">
-                          {incident.affectedPeopleCount.toLocaleString()}
+                          {formatNumber(incident.affectedPeopleCount)}
                         </span>
                       </div>
                       <div>
                         <span className="text-slate-400 block text-[10px]">Displaced</span>
                         <span className="font-bold text-amber-700">
-                          {incident.displacedCount.toLocaleString()}
+                          {formatNumber(incident.displacedCount)}
                         </span>
                       </div>
                     </div>

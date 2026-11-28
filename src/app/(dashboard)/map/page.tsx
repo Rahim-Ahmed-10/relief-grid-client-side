@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useReliefStore } from '@/store/reliefStore';
 import { Incident, Shelter, SeverityLevel, ShelterStatus } from '@/lib/types';
@@ -20,6 +20,7 @@ import {
   Info,
 } from 'lucide-react';
 import Link from 'next/link';
+import { formatNumber } from '@/lib/format';
 
 // Dynamically import the Leaflet map with SSR disabled to protect against window/DOM SSR errors
 const ReliefMap = dynamic(() => import('@/components/map/ReliefMap'), {
@@ -45,6 +46,11 @@ export default function OperationsMapPage() {
   const [selectedShelterStatus, setSelectedShelterStatus] = useState<string>('ALL');
   const [activeTab, setActiveTab] = useState<'incidents' | 'shelters'>('incidents');
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Available districts from current dataset
   const districts = useMemo(() => {
@@ -185,7 +191,7 @@ export default function OperationsMapPage() {
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Available Beds</p>
-            <p className="text-2xl font-black text-emerald-700 mt-0.5">{availableShelterSpaces.toLocaleString()}</p>
+            <p className="text-2xl font-black text-emerald-700 mt-0.5">{formatNumber(availableShelterSpaces)}</p>
             <p className="text-[11px] text-slate-500 font-medium mt-0.5">Across {shelters.length} Facilities</p>
           </div>
           <div className="w-10 h-10 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
@@ -196,8 +202,8 @@ export default function OperationsMapPage() {
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
           <div>
             <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Displaced People</p>
-            <p className="text-2xl font-black text-amber-700 mt-0.5">{stats.totalDisplaced.toLocaleString()}</p>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5">{stats.totalAffected.toLocaleString()} Total Affected</p>
+            <p className="text-2xl font-black text-amber-700 mt-0.5">{formatNumber(stats.totalDisplaced)}</p>
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5">{formatNumber(stats.totalAffected)} Total Affected</p>
           </div>
           <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
@@ -406,7 +412,7 @@ export default function OperationsMapPage() {
                         </span>
                       </p>
                       <div className="flex items-center justify-between text-[11px] text-slate-600 mt-2 pt-1 border-t border-slate-100">
-                        <span>{incident.affectedPeopleCount.toLocaleString()} affected</span>
+                        <span>{formatNumber(incident.affectedPeopleCount)} affected</span>
                         <span className="text-emerald-600 font-semibold flex items-center group-hover:translate-x-0.5 transition-transform">
                           Focus Map <ChevronRight className="w-3 h-3 ml-0.5" />
                         </span>

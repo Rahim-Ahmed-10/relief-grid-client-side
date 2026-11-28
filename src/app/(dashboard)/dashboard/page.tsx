@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -33,6 +33,7 @@ import {
   getPriorityBadgeColor,
 } from '@/lib/priority';
 import { Role, DisasterType } from '@/lib/types';
+import { formatNumber } from '@/lib/format';
 
 function formatIsoDate(isoStr?: string): string {
   if (!isoStr) return '';
@@ -63,6 +64,11 @@ export default function DashboardOverviewPage() {
   } = useReliefStore();
 
   const [interactiveFeedback, setInteractiveFeedback] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Top 5 priority-sorted incidents
   const sortedIncidents = useMemo(() => {
@@ -218,8 +224,8 @@ export default function DashboardOverviewPage() {
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="text-xs text-slate-400 uppercase font-mono font-semibold">Affected Population</div>
-                <div className="text-3xl font-extrabold text-white font-mono mt-1">{stats.totalAffected.toLocaleString()}</div>
-                <div className="text-[11px] text-amber-400 mt-2">{stats.totalDisplaced.toLocaleString()} displaced citizens</div>
+                <div className="text-3xl font-extrabold text-white font-mono mt-1">{formatNumber(stats.totalAffected)}</div>
+                <div className="text-[11px] text-amber-400 mt-2">{formatNumber(stats.totalDisplaced)} displaced citizens</div>
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="text-xs text-slate-400 uppercase font-mono font-semibold">Shelters in Operation</div>
@@ -293,13 +299,13 @@ export default function DashboardOverviewPage() {
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="text-xs text-slate-400 uppercase font-mono font-semibold">Evacuees Sheltered</div>
-                <div className="text-3xl font-extrabold text-white font-mono mt-1">{stats.totalShelterOccupancy.toLocaleString()}</div>
+                <div className="text-3xl font-extrabold text-white font-mono mt-1">{formatNumber(stats.totalShelterOccupancy)}</div>
                 <div className="text-[11px] text-slate-400 mt-2">Provided safe shelter & food</div>
               </div>
               <div className="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
                 <div className="text-xs text-slate-400 uppercase font-mono font-semibold">Available Space Left</div>
                 <div className="text-3xl font-extrabold text-emerald-400 font-mono mt-1">
-                  {(stats.totalShelterCapacity - stats.totalShelterOccupancy).toLocaleString()}
+                  {formatNumber(stats.totalShelterCapacity - stats.totalShelterOccupancy)}
                 </div>
                 <div className="text-[11px] text-slate-400 mt-2">Beds & floor capacity remaining</div>
               </div>
@@ -396,11 +402,11 @@ export default function DashboardOverviewPage() {
                   <div className="grid grid-cols-3 gap-2 py-2 my-1 text-center text-[11px] bg-slate-900/50 rounded-xl border border-slate-800/60">
                     <div>
                       <span className="text-slate-400 text-[10px]">Affected:</span>{' '}
-                      <strong className="text-white font-mono">{inc.affectedPeopleCount.toLocaleString()}</strong>
+                      <strong className="text-white font-mono">{formatNumber(inc.affectedPeopleCount)}</strong>
                     </div>
                     <div>
                       <span className="text-slate-400 text-[10px]">Displaced:</span>{' '}
-                      <strong className="text-amber-400 font-mono">{inc.displacedCount.toLocaleString()}</strong>
+                      <strong className="text-amber-400 font-mono">{formatNumber(inc.displacedCount)}</strong>
                     </div>
                     <div>
                       <span className="text-slate-400 text-[10px]">Status:</span>{' '}

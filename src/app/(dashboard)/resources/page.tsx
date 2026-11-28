@@ -21,16 +21,7 @@ import {
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
 import { ResourceCategory, ResourceStatus, Resource } from '@/lib/types';
-
-function formatIsoDate(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(0, 10);
-}
-
-function formatIsoTime(isoStr?: string): string {
-  if (!isoStr) return '';
-  return isoStr.slice(11, 16);
-}
+import { formatNumber, formatIsoDate, formatIsoTime } from '@/lib/format';
 
 const CATEGORIES: { value: string; label: string }[] = [
   { value: 'ALL', label: 'All Supply Categories' },
@@ -224,7 +215,7 @@ export default function ResourcesInventoryPage() {
         <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
           <div className="text-[10px] uppercase font-mono text-slate-400">Gross Available Units</div>
           <div className="text-2xl font-bold text-white font-mono mt-0.5">
-            {inventoryStats.grossAvailable.toLocaleString()}
+            {formatNumber(inventoryStats.grossAvailable)}
           </div>
           <div className="text-[10px] text-slate-400 mt-1">Physical stock on floor</div>
         </div>
@@ -232,7 +223,7 @@ export default function ResourcesInventoryPage() {
         <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
           <div className="text-[10px] uppercase font-mono text-slate-400">Gross In Transit</div>
           <div className="text-2xl font-bold text-blue-400 font-mono mt-0.5">
-            {inventoryStats.grossAllocated.toLocaleString()}
+            {formatNumber(inventoryStats.grossAllocated)}
           </div>
           <div className="text-[10px] text-slate-400 mt-1">Dispatched to field</div>
         </div>

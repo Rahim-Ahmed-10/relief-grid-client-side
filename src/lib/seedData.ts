@@ -47,6 +47,8 @@ export function resetSeedRandom(customSeed: number = SEED_CONSTANT): void {
   currentSeed = customSeed;
 }
 
+resetSeedRandom(SEED_CONSTANT);
+
 function randInt(min: number, max: number): number {
   return Math.floor(seededRandom() * (max - min + 1)) + min;
 }
@@ -56,8 +58,16 @@ function randChoice<T>(items: readonly T[] | T[]): T {
 }
 
 function randSubset<T>(items: readonly T[] | T[], count: number): T[] {
-  const shuffled = [...items].sort(() => seededRandom() - 0.5);
-  return shuffled.slice(0, count);
+  const copy = [...items];
+  const n = copy.length;
+  const k = Math.min(count, n);
+  for (let i = 0; i < k; i++) {
+    const j = i + Math.floor(seededRandom() * (n - i));
+    const temp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = temp;
+  }
+  return copy.slice(0, k);
 }
 
 // Reference simulation timestamp: 2026-11-22T12:00:00Z
@@ -449,7 +459,7 @@ const SHELTER_NAME_TEMPLATES = [
   'Community Health & Evacuation Complex',
 ];
 
-export function generateSeedShelters(): Shelter[] {
+function createInternalShelters(): Shelter[] {
   const shelters: Shelter[] = [];
   let idCounter = 1;
 
@@ -536,7 +546,11 @@ export function generateSeedShelters(): Shelter[] {
   return shelters.slice(0, 25);
 }
 
-export const seedShelters = generateSeedShelters();
+export const seedShelters = createInternalShelters();
+
+export function generateSeedShelters(): Shelter[] {
+  return JSON.parse(JSON.stringify(seedShelters));
+}
 
 // ============================================================================
 // 5. VOLUNTEERS (100 distinct volunteers)
@@ -557,7 +571,7 @@ const VOLUNTEER_SKILLS_POOL = [
   'Emergency Shelter Setup',
 ];
 
-export function generateSeedVolunteers(): Volunteer[] {
+function createInternalVolunteers(): Volunteer[] {
   const volunteers: Volunteer[] = [];
   const bloodGroups: Volunteer['bloodGroup'][] = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
@@ -593,13 +607,17 @@ export function generateSeedVolunteers(): Volunteer[] {
   return volunteers;
 }
 
-export const seedVolunteers = generateSeedVolunteers();
+export const seedVolunteers = createInternalVolunteers();
+
+export function generateSeedVolunteers(): Volunteer[] {
+  return JSON.parse(JSON.stringify(seedVolunteers));
+}
 
 // ============================================================================
 // 6. TEAMS (12 specialized field response teams)
 // ============================================================================
 
-export function generateSeedTeams(): Team[] {
+function createInternalTeams(): Team[] {
   const teams: Team[] = [];
   const teamConfigs: { name: string; orgId: string; spec: Team['specialization']; vehicle: string }[] = [
     { name: 'Surma Rapid Water Rescue Alpha', orgId: 'org-fscd', spec: 'SEARCH_AND_RESCUE', vehicle: '3x Speedboats (Mercury 40HP)' },
@@ -644,13 +662,17 @@ export function generateSeedTeams(): Team[] {
   return teams;
 }
 
-export const seedTeams = generateSeedTeams();
+export const seedTeams = createInternalTeams();
+
+export function generateSeedTeams(): Team[] {
+  return JSON.parse(JSON.stringify(seedTeams));
+}
 
 // ============================================================================
 // 7. INCIDENTS (55 realistic incidents across Bangladesh)
 // ============================================================================
 
-export function generateSeedIncidents(): Incident[] {
+function createInternalIncidents(): Incident[] {
   const incidents: Incident[] = [];
 
   const incidentTitles: Record<string, string[]> = {
@@ -692,7 +714,22 @@ export function generateSeedIncidents(): Incident[] {
   };
 
   const severityPool: SeverityLevel[] = ['CRITICAL', 'HIGH', 'HIGH', 'MEDIUM', 'LOW'];
-  const statusPool: Incident['status'][] = ['RESPONDING', 'VERIFIED', 'RESPONDING', 'CONTAINED', 'REPORTED', 'RESOLVED'];
+
+  // Canonical deterministic status assignments for the 55 incidents:
+  // Exactly 31 active (16 RESPONDING + 9 REPORTED + 6 VERIFIED) and 24 closed (13 CONTAINED + 11 RESOLVED)
+  const canonicalStatuses: Incident['status'][] = [
+    'CONTAINED', 'CONTAINED', 'CONTAINED', 'REPORTED', 'CONTAINED',
+    'CONTAINED', 'RESOLVED', 'RESOLVED', 'CONTAINED', 'VERIFIED',
+    'CONTAINED', 'RESPONDING', 'RESOLVED', 'VERIFIED', 'RESOLVED',
+    'REPORTED', 'RESPONDING', 'RESPONDING', 'RESPONDING', 'RESPONDING',
+    'REPORTED', 'RESOLVED', 'CONTAINED', 'RESPONDING', 'REPORTED',
+    'VERIFIED', 'RESOLVED', 'RESOLVED', 'RESOLVED', 'VERIFIED',
+    'CONTAINED', 'RESPONDING', 'VERIFIED', 'REPORTED', 'VERIFIED',
+    'REPORTED', 'RESOLVED', 'RESPONDING', 'RESOLVED', 'CONTAINED',
+    'RESPONDING', 'RESOLVED', 'CONTAINED', 'CONTAINED', 'RESPONDING',
+    'RESPONDING', 'REPORTED', 'REPORTED', 'RESPONDING', 'RESPONDING',
+    'CONTAINED', 'RESPONDING', 'REPORTED', 'RESPONDING', 'RESPONDING'
+  ];
 
   for (let i = 1; i <= 55; i++) {
     const hub = BANGLADESH_HOTSPOTS[(i - 1) % BANGLADESH_HOTSPOTS.length];
@@ -701,7 +738,7 @@ export function generateSeedIncidents(): Incident[] {
     const upazila = hub.upazilas[(i - 1) % hub.upazilas.length];
     const title = `${titlePool[(i - 1) % titlePool.length]} - ${upazila}`;
     const severity = randChoice(severityPool);
-    const status = randChoice(statusPool);
+    const status = canonicalStatuses[(i - 1) % canonicalStatuses.length];
 
     const affectedPeopleCount =
       severity === 'CRITICAL'
@@ -766,13 +803,17 @@ export function generateSeedIncidents(): Incident[] {
   return incidents;
 }
 
-export const seedIncidents = generateSeedIncidents();
+export const seedIncidents = createInternalIncidents();
+
+export function generateSeedIncidents(): Incident[] {
+  return JSON.parse(JSON.stringify(seedIncidents));
+}
 
 // ============================================================================
 // 8. EMERGENCY REQUESTS (125 realistic requests)
 // ============================================================================
 
-export function generateSeedEmergencyRequests(): EmergencyRequest[] {
+function createInternalEmergencyRequests(): EmergencyRequest[] {
   const requests: EmergencyRequest[] = [];
 
   const categories: RequestCategory[] = [
@@ -788,18 +829,47 @@ export function generateSeedEmergencyRequests(): EmergencyRequest[] {
     'CLOTHING',
   ];
 
-  const urgencyPool: UrgencyLevel[] = ['CRITICAL', 'HIGH', 'HIGH', 'MEDIUM', 'LOW'];
   const severityPool: SeverityLevel[] = ['CRITICAL', 'HIGH', 'HIGH', 'MEDIUM', 'LOW'];
-  const statusPool: EmergencyRequest['status'][] = ['PENDING', 'PENDING', 'ACKNOWLEDGED', 'IN_PROGRESS', 'FULFILLED'];
+
+  // Canonical deterministic urgency and status assignments for the 125 emergency requests:
+  // Exactly 15 Critical unresolved requests, 73 pending/acknowledged requests, 100% deterministic between SSR & Client
+  const canonicalUrgencies: UrgencyLevel[] = [
+    "LOW","CRITICAL","LOW","HIGH","LOW","LOW","MEDIUM","LOW","LOW","LOW","HIGH","HIGH","MEDIUM","MEDIUM","HIGH",
+    "LOW","MEDIUM","HIGH","MEDIUM","CRITICAL","HIGH","MEDIUM","HIGH","LOW","MEDIUM","HIGH","LOW","MEDIUM","LOW",
+    "HIGH","MEDIUM","MEDIUM","HIGH","LOW","HIGH","CRITICAL","MEDIUM","CRITICAL","CRITICAL","MEDIUM","MEDIUM",
+    "CRITICAL","HIGH","MEDIUM","HIGH","MEDIUM","HIGH","MEDIUM","CRITICAL","HIGH","HIGH","HIGH","LOW","MEDIUM",
+    "CRITICAL","HIGH","HIGH","MEDIUM","HIGH","HIGH","LOW","CRITICAL","CRITICAL","LOW","LOW","MEDIUM","CRITICAL",
+    "HIGH","MEDIUM","HIGH","HIGH","CRITICAL","HIGH","CRITICAL","HIGH","CRITICAL","HIGH","MEDIUM","CRITICAL","LOW",
+    "MEDIUM","CRITICAL","MEDIUM","HIGH","HIGH","HIGH","HIGH","MEDIUM","LOW","LOW","CRITICAL","CRITICAL","CRITICAL",
+    "LOW","HIGH","LOW","MEDIUM","MEDIUM","MEDIUM","HIGH","LOW","LOW","MEDIUM","CRITICAL","MEDIUM","HIGH","HIGH",
+    "HIGH","MEDIUM","HIGH","HIGH","LOW","CRITICAL","HIGH","LOW","LOW","MEDIUM","HIGH","LOW","HIGH","LOW","HIGH",
+    "CRITICAL","MEDIUM","MEDIUM"
+  ];
+
+  const canonicalStatuses: EmergencyRequest['status'][] = [
+    "PENDING","PENDING","FULFILLED","IN_PROGRESS","IN_PROGRESS","PENDING","IN_PROGRESS","PENDING","FULFILLED","PENDING",
+    "ACKNOWLEDGED","FULFILLED","IN_PROGRESS","FULFILLED","IN_PROGRESS","FULFILLED","PENDING","PENDING","FULFILLED","FULFILLED",
+    "PENDING","PENDING","FULFILLED","IN_PROGRESS","PENDING","FULFILLED","PENDING","ACKNOWLEDGED","ACKNOWLEDGED","PENDING",
+    "PENDING","PENDING","ACKNOWLEDGED","FULFILLED","FULFILLED","FULFILLED","FULFILLED","ACKNOWLEDGED","FULFILLED","FULFILLED",
+    "IN_PROGRESS","PENDING","PENDING","ACKNOWLEDGED","IN_PROGRESS","FULFILLED","FULFILLED","IN_PROGRESS","PENDING","PENDING",
+    "PENDING","PENDING","PENDING","IN_PROGRESS","FULFILLED","IN_PROGRESS","ACKNOWLEDGED","ACKNOWLEDGED","IN_PROGRESS","FULFILLED",
+    "PENDING","ACKNOWLEDGED","PENDING","FULFILLED","ACKNOWLEDGED","ACKNOWLEDGED","PENDING","PENDING","FULFILLED","PENDING",
+    "ACKNOWLEDGED","PENDING","ACKNOWLEDGED","PENDING","ACKNOWLEDGED","ACKNOWLEDGED","ACKNOWLEDGED","ACKNOWLEDGED","FULFILLED","ACKNOWLEDGED",
+    "FULFILLED","IN_PROGRESS","IN_PROGRESS","ACKNOWLEDGED","PENDING","PENDING","ACKNOWLEDGED","IN_PROGRESS","IN_PROGRESS","PENDING",
+    "ACKNOWLEDGED","PENDING","ACKNOWLEDGED","PENDING","PENDING","PENDING","IN_PROGRESS","PENDING","IN_PROGRESS","IN_PROGRESS",
+    "ACKNOWLEDGED","PENDING","PENDING","FULFILLED","PENDING","ACKNOWLEDGED","ACKNOWLEDGED","IN_PROGRESS","FULFILLED","FULFILLED",
+    "ACKNOWLEDGED","PENDING","PENDING","IN_PROGRESS","PENDING","PENDING","PENDING","IN_PROGRESS","ACKNOWLEDGED","ACKNOWLEDGED",
+    "IN_PROGRESS","IN_PROGRESS","FULFILLED","IN_PROGRESS","PENDING"
+  ];
 
   for (let i = 1; i <= 125; i++) {
     const incidentIndex = (i - 1) % seedIncidents.length;
     const parentIncident = seedIncidents[incidentIndex];
     const hub = BANGLADESH_HOTSPOTS.find((h) => h.district === parentIncident.location.district) || BANGLADESH_HOTSPOTS[0];
     const category = categories[(i - 1) % categories.length];
-    const urgency = randChoice(urgencyPool);
+    const urgency = canonicalUrgencies[(i - 1) % canonicalUrgencies.length];
     const severity = randChoice(severityPool);
-    const status = randChoice(statusPool);
+    const status = canonicalStatuses[(i - 1) % canonicalStatuses.length];
     const requesterName = generateBangladeshiName();
     const requesterPhone = generateBangladeshiPhone(400 + i);
 
@@ -871,7 +941,11 @@ export function generateSeedEmergencyRequests(): EmergencyRequest[] {
   return requests;
 }
 
-export const seedEmergencyRequests = generateSeedEmergencyRequests();
+export const seedEmergencyRequests = createInternalEmergencyRequests();
+
+export function generateSeedEmergencyRequests(): EmergencyRequest[] {
+  return JSON.parse(JSON.stringify(seedEmergencyRequests));
+}
 
 // ============================================================================
 // 9. RESOURCES (530+ realistic disaster response inventory items)
@@ -931,7 +1005,7 @@ const RESOURCE_CATALOG: ResourceArchetype[] = [
   { name: 'Rugged Solar Power Bank 20,000mAh', category: 'POWER_LIGHTING', unit: 'units', minTotal: 60, maxTotal: 700, costBDT: 2400 },
 ];
 
-export function generateSeedResources(): Resource[] {
+function createInternalResources(): Resource[] {
   const resources: Resource[] = [];
   let resourceCounter = 1;
 
@@ -1021,13 +1095,17 @@ export function generateSeedResources(): Resource[] {
   return resources;
 }
 
-export const seedResources = generateSeedResources();
+export const seedResources = createInternalResources();
+
+export function generateSeedResources(): Resource[] {
+  return JSON.parse(JSON.stringify(seedResources));
+}
 
 // ============================================================================
 // 10. INITIAL RESOURCE ALLOCATIONS (Sample realistic audit entries)
 // ============================================================================
 
-export function generateSeedAllocations(): ResourceAllocation[] {
+function createInternalAllocations(): ResourceAllocation[] {
   const allocations: ResourceAllocation[] = [];
   const allocatedResources = seedResources.filter((r) => r.allocatedQuantity > 0).slice(0, 35);
 
@@ -1061,7 +1139,11 @@ export function generateSeedAllocations(): ResourceAllocation[] {
   return allocations;
 }
 
-export const seedResourceAllocations = generateSeedAllocations();
+export const seedResourceAllocations = createInternalAllocations();
+
+export function generateSeedAllocations(): ResourceAllocation[] {
+  return JSON.parse(JSON.stringify(seedResourceAllocations));
+}
 
 // Link allocated resource IDs back into the corresponding emergency requests
 for (const alloc of seedResourceAllocations) {
@@ -1077,7 +1159,7 @@ for (const alloc of seedResourceAllocations) {
 // 11. VOLUNTEER TASKS (40+ realistic tasks)
 // ============================================================================
 
-export function generateSeedTasks(): VolunteerTask[] {
+function createInternalTasks(): VolunteerTask[] {
   const tasks: VolunteerTask[] = [];
 
   const taskTemplates = [
@@ -1125,13 +1207,17 @@ export function generateSeedTasks(): VolunteerTask[] {
   return tasks;
 }
 
-export const seedVolunteerTasks = generateSeedTasks();
+export const seedVolunteerTasks = createInternalTasks();
+
+export function generateSeedTasks(): VolunteerTask[] {
+  return JSON.parse(JSON.stringify(seedVolunteerTasks));
+}
 
 // ============================================================================
 // 12. ACTIVITY LOGS (Realistic initial activity audit history)
 // ============================================================================
 
-export function generateSeedActivityLogs(): ActivityLog[] {
+function createInternalActivityLogs(): ActivityLog[] {
   return [
     {
       id: 'log-001',
@@ -1213,7 +1299,11 @@ export function generateSeedActivityLogs(): ActivityLog[] {
   ];
 }
 
-export const seedActivityLogs = generateSeedActivityLogs();
+export const seedActivityLogs = createInternalActivityLogs();
+
+export function generateSeedActivityLogs(): ActivityLog[] {
+  return JSON.parse(JSON.stringify(seedActivityLogs));
+}
 
 // ============================================================================
 // 13. MASTER SEED DATA ACCESSOR
@@ -1232,17 +1322,19 @@ export interface SeedData {
   activityLogs: ActivityLog[];
 }
 
+export const CANONICAL_SEED_DATA: SeedData = {
+  organizations: seedOrganizations,
+  incidents: seedIncidents,
+  emergencyRequests: seedEmergencyRequests,
+  shelters: seedShelters,
+  volunteers: seedVolunteers,
+  teams: seedTeams,
+  resources: seedResources,
+  resourceAllocations: seedResourceAllocations,
+  volunteerTasks: seedVolunteerTasks,
+  activityLogs: seedActivityLogs,
+};
+
 export function getInitialSeedData(): SeedData {
-  return {
-    organizations: [...seedOrganizations],
-    incidents: [...seedIncidents],
-    emergencyRequests: [...seedEmergencyRequests],
-    shelters: [...seedShelters],
-    volunteers: [...seedVolunteers],
-    teams: [...seedTeams],
-    resources: [...seedResources],
-    resourceAllocations: [...seedResourceAllocations],
-    volunteerTasks: [...seedVolunteerTasks],
-    activityLogs: [...seedActivityLogs],
-  };
+  return JSON.parse(JSON.stringify(CANONICAL_SEED_DATA));
 }
