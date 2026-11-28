@@ -45,7 +45,7 @@ const DASHBOARD_NAV: { category: string; items: NavItem[] }[] = [
     category: 'Operations Command',
     items: [
       { href: '/dashboard', label: 'Dashboard Overview', icon: LayoutDashboard },
-      { href: '/map', label: 'Live Incident Map', icon: MapPin },
+      { href: '/dashboard/map', label: 'Live Incident Map', icon: MapPin },
       { href: '/report-incident', label: 'Report New Incident', icon: AlertTriangle },
       { href: '/request-relief', label: 'Request Relief Aid', icon: HeartHandshake },
     ],
@@ -71,7 +71,7 @@ const DASHBOARD_NAV: { category: string; items: NavItem[] }[] = [
     category: 'Shelters & Safe Havens',
     items: [
       {
-        href: '/shelters',
+        href: '/dashboard/shelters',
         label: 'Shelter Directory',
         icon: Building2,
         allowedRoles: ['ADMIN', 'COORDINATOR', 'SHELTER_MANAGER'],
@@ -105,7 +105,7 @@ const DASHBOARD_NAV: { category: string; items: NavItem[] }[] = [
     category: 'Strategic Intelligence',
     items: [
       {
-        href: '/analytics',
+        href: '/dashboard/analytics',
         label: 'Analytics & Trends',
         icon: PieChart,
         allowedRoles: ['ADMIN', 'COORDINATOR', 'ORGANIZATION', 'SHELTER_MANAGER'],
@@ -143,12 +143,20 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     setMounted(true);
   }, []);
 
+  const isDashboardRoute = Boolean(pathname?.startsWith('/dashboard'));
+
   // Protect dashboard routes: redirect unauthenticated users to /login on client after mount
   useEffect(() => {
-    if (mounted && !loading && !user) {
+    if (isDashboardRoute && mounted && !loading && !user) {
       router.replace('/login');
     }
-  }, [mounted, loading, user, router]);
+  }, [isDashboardRoute, mounted, loading, user, router]);
+
+  // If not on a /dashboard route (e.g. public /map, /shelters, /analytics),
+  // render children directly without dashboard sidebar or header
+  if (!isDashboardRoute) {
+    return <>{children}</>;
+  }
 
   // Active role config
   const roleConfig = ROLES_SELECT.find((r) => r.role === currentRole) || ROLES_SELECT[0];

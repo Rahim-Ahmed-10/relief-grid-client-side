@@ -12,15 +12,8 @@ export interface ConditionalLayoutProps {
 function ConditionalLayoutContent({ children }: ConditionalLayoutProps) {
   const pathname = usePathname();
 
-  // Hide global Navbar and Footer on any dashboard route (/dashboard and any nested sub-routes /dashboard/*)
-  // as well as operational command routes
-  const isDashboardRoute = Boolean(
-    pathname?.startsWith('/dashboard') ||
-    pathname?.startsWith('/incidents') ||
-    pathname?.startsWith('/requests') ||
-    pathname?.startsWith('/resources') ||
-    pathname?.startsWith('/allocations')
-  );
+  // Hide global Navbar and Footer strictly on any dashboard route (/dashboard and any nested sub-routes /dashboard/*)
+  const isDashboardRoute = Boolean(pathname?.startsWith('/dashboard'));
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-red-600 selection:text-white">
