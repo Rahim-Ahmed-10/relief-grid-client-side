@@ -367,19 +367,36 @@ export function ReliefProvider({
   // 1. Role Switching
   // --------------------------------------------------------------------------
   const switchRole = useCallback(
-    (newRole: Role) => {
-      const newUser = DEFAULT_USERS[newRole];
-      setCurrentRole(newRole);
+    (newRole: Role | string) => {
+      if (!newRole) return;
+      const normalizedRole = (
+        typeof newRole === 'string' ? newRole.toUpperCase() : newRole
+      ) as Role;
+
+      const defaultUser = DEFAULT_USERS?.[normalizedRole];
+      const newUser: User = defaultUser || {
+        id: currentUser?.id || `role-${String(newRole).toLowerCase()}`,
+        name: currentUser?.name || 'Operational Responder',
+        email: currentUser?.email || 'responder@reliefgrid.bd',
+        role: normalizedRole || 'COORDINATOR',
+        phone: currentUser?.phone || '+8801700000000',
+        district: currentUser?.district || 'National HQ',
+      };
+
+      setCurrentRole(normalizedRole || 'COORDINATOR');
       setCurrentUser(newUser);
+
+      const userId = newUser?.id || currentUser?.id || `role-${String(newRole).toLowerCase()}`;
+      const userName = newUser?.name || currentUser?.name || 'Operational Responder';
 
       logActivity(
         'ROLE_SWITCHED',
         'USER',
-        newUser.id,
-        `Role switched from ${currentRole} to ${newRole} (active user: ${newUser.name})`
+        userId,
+        `Role switched from ${currentRole} to ${normalizedRole} (active user: ${userName})`
       );
     },
-    [currentRole, logActivity]
+    [currentRole, currentUser, logActivity]
   );
 
   // --------------------------------------------------------------------------

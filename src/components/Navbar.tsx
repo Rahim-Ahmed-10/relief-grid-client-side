@@ -10,244 +10,232 @@ import {
   HeartHandshake,
   Home,
   Building2,
-  PieChart,
+  BarChart3,
   Menu,
   X,
-  UserCheck,
   ChevronDown,
-  Radio,
   PhoneCall,
   LayoutDashboard,
   LogOut,
   LogIn,
   UserPlus,
+  Check,
+  Sparkles,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
 import { useAuth } from '@/context/AuthContext';
 import { Role, DEFAULT_USERS } from '@/lib/types';
 
 const NAV_LINKS = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/map', label: 'Incident Map', icon: MapPin },
-  { href: '/report-incident', label: 'Report Incident', icon: AlertTriangle, highlight: true },
-  { href: '/request-relief', label: 'Request Relief', icon: HeartHandshake },
+  { href: '/', label: 'Overview', icon: Home },
+  { href: '/map', label: 'Live Map', icon: MapPin },
   { href: '/shelters', label: 'Shelters', icon: Building2 },
-  { href: '/analytics', label: 'Analytics', icon: PieChart },
+  { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/request-relief', label: 'Request Aid', icon: HeartHandshake },
 ];
 
-const ROLES_LIST: { role: Role; label: string; description: string; color: string }[] = [
-  {
-    role: 'ADMIN',
-    label: 'Admin',
-    description: 'National Directorate & System Oversight',
-    color: 'bg-red-500/20 text-red-400 border-red-500/30',
-  },
-  {
-    role: 'COORDINATOR',
-    label: 'Coordinator',
-    description: 'Regional Ops Triage & Team Dispatch',
-    color: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  },
-  {
-    role: 'ORGANIZATION',
-    label: 'Organization',
-    description: 'NGO & Warehouse Inventory Supply',
-    color: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-  },
-  {
-    role: 'SHELTER_MANAGER',
-    label: 'Shelter Manager',
-    description: 'Evacuee Intake & Capacity Control',
-    color: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-  },
-  {
-    role: 'VOLUNTEER',
-    label: 'Volunteer',
-    description: 'Frontline Rescue & Field Aid Tasks',
-    color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-  },
+const ROLES_LIST: { role: Role; label: string; badge: string; dot: string }[] = [
+  { role: 'ADMIN', label: 'Admin', badge: 'National HQ', dot: 'bg-rose-500' },
+  { role: 'COORDINATOR', label: 'Coordinator', badge: 'Regional Ops', dot: 'bg-sky-500' },
+  { role: 'ORGANIZATION', label: 'Organization', badge: 'NGO Supply', dot: 'bg-violet-500' },
+  { role: 'SHELTER_MANAGER', label: 'Shelter Lead', badge: 'Camp Ops', dot: 'bg-amber-500' },
+  { role: 'VOLUNTEER', label: 'Volunteer', badge: 'Field Team', dot: 'bg-emerald-500' },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
-  const { currentRole, currentUser, switchRole, stats } = useReliefStore();
+  const { currentRole, switchRole, stats } = useReliefStore();
   const { user, logout } = useAuth();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+  const [roleMenuOpen, setRoleMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const activeRoleConfig = ROLES_LIST.find((r) => r.role === currentRole) || ROLES_LIST[0];
+  // Logged-in user's role takes priority; derived directly without triggering switchRole in useEffect
+  const userRoleNormalized = user?.role ? (user.role.toUpperCase() as Role) : undefined;
+  const effectiveRole: Role =
+    mounted && userRoleNormalized ? userRoleNormalized : currentRole;
+
+  const activeRole =
+    ROLES_LIST.find((r) => r.role === effectiveRole) || ROLES_LIST[0];
+
+  const isAuthenticated = Boolean(mounted && user);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-      {/* Emergency Operational Status Ribbon */}
-      <div className="bg-red-950/80 border-b border-red-900/40 px-4 py-1.5 text-xs text-red-200">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+    <header className="sticky top-0 z-50 w-full bg-[#060913]/95 backdrop-blur-xl border-b border-white/[0.08] overflow-x-clip">
+      {/* Slim Live Alert Strip */}
+      <div className="bg-gradient-to-r from-rose-950/90 via-[#140a14] to-[#060913] border-b border-rose-500/20">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-8 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold tracking-wide whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
+              LIVE OPS
             </span>
-            <span className="font-semibold tracking-wide uppercase text-[11px] text-red-300">
-              National Disaster Ops Active
-            </span>
-            <span className="hidden sm:inline text-red-400/60">•</span>
-            <span className="hidden sm:inline text-red-300">
-              Level 3 Inundation & Coastal Response (Sylhet, Feni, Kurigram, Khulna)
+            <span className="text-slate-300 truncate">
+              Level 3 Flood & Coastal Response — Sylhet, Feni, Kurigram & Khulna
             </span>
           </div>
-          <div className="flex items-center gap-4 text-[11px]">
-            <span className="text-slate-300 hidden md:inline">
-              <strong className="text-white font-mono">{stats.activeIncidents}</strong> Active Incidents
+
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <span className="hidden md:inline-flex items-center gap-1.5 text-slate-400 whitespace-nowrap">
+              <strong className="text-white font-semibold">{stats.activeIncidents}</strong> Active Alerts
             </span>
-            <span className="text-slate-400 hidden md:inline">|</span>
             <a
               href="tel:999"
-              className="inline-flex items-center gap-1 font-semibold text-red-300 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-rose-300 hover:text-white font-semibold transition-colors whitespace-nowrap"
             >
-              <PhoneCall className="w-3 h-3 text-red-400" />
-              Hotline: <span className="underline font-mono">999</span> / <span className="underline font-mono">1090</span>
+              <PhoneCall className="w-3 h-3 text-rose-400" />
+              <span>Emergency: 999 / 1090</span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* Main Navbar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group flex-shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 via-rose-600 to-amber-600 flex items-center justify-center shadow-lg shadow-red-950/50 border border-red-500/30 group-hover:scale-105 transition-transform">
+      {/* Main Navigation Bar */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="flex items-center justify-between h-16 gap-2 xl:gap-4">
+          {/* Left: Clean Modern Brand Logo */}
+          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
+            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-600/25 ring-1 ring-white/15 group-hover:scale-105 transition-transform">
               <Shield className="w-5 h-5 text-white" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-bold tracking-tight text-white group-hover:text-red-400 transition-colors">
-                  Relief<span className="text-red-500">Grid</span>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-1.5">
+                <span className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap">
+                  Relief<span className="text-rose-500">Grid</span>
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-950 text-red-400 border border-red-800/60">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">
                   BD
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 -mt-0.5 tracking-tight font-medium">
-                Disaster Response Network
-              </p>
+              <span className="text-[11px] text-slate-400 leading-none hidden sm:block whitespace-nowrap">
+                Crisis Command Network
+              </span>
             </div>
           </Link>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          {/* Center: Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
             {NAV_LINKS.map((link) => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
-
-              if (link.highlight) {
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm shadow-red-900/30 transition-all hover:scale-[1.02]"
-                  >
-                    <Icon className="w-3.5 h-3.5 text-white animate-pulse" />
-                    <span>{link.label}</span>
-                  </Link>
-                );
-              }
 
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'bg-slate-800 text-white font-semibold'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-900'
-                  }`}
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all ${isActive
+                      ? 'text-white bg-white/[0.08]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-red-400' : 'text-slate-400'}`} />
+                  <Icon
+                    className={`w-3.5 h-3.5 xl:w-4 xl:h-4 flex-shrink-0 ${isActive ? 'text-rose-400' : 'text-slate-500'
+                      }`}
+                  />
                   <span>{link.label}</span>
+                  {isActive && (
+                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-rose-500 to-orange-400" />
+                  )}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Section: Role Switcher & Auth Actions */}
-          <div className="hidden sm:flex items-center gap-3">
-            {/* Role Switcher Dropdown */}
+          {/* Right: Action Cluster */}
+          <div className="hidden md:flex items-center gap-2 flex-shrink-0">
+            <Link
+              href="/report-incident"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-md shadow-rose-950/50 ring-1 ring-rose-400/30 whitespace-nowrap transition-all"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>Report Incident</span>
+            </Link>
+
+            {/* Role Badge / Switcher (Locked to User Role when Logged In) */}
             <div className="relative">
               <button
-                onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${activeRoleConfig.color} hover:brightness-110 shadow-sm`}
-                title="Switch Demo Role"
+                type="button"
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    setRoleMenuOpen(!roleMenuOpen);
+                  }
+                }}
+                disabled={isAuthenticated}
+                title={
+                  isAuthenticated
+                    ? `Signed in as ${activeRole.label}`
+                    : 'Switch Active Demo Role'
+                }
+                className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-medium border whitespace-nowrap transition-colors ${isAuthenticated
+                    ? 'bg-white/[0.06] text-slate-100 border-white/15 cursor-default'
+                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border-white/10 cursor-pointer'
+                  }`}
               >
-                <Radio className="w-3.5 h-3.5 animate-pulse" />
-                <div className="text-left">
-                  <div className="text-[10px] uppercase font-bold tracking-wider opacity-75">
-                    Demo Role
-                  </div>
-                  <div className="font-semibold text-white leading-tight">
-                    {activeRoleConfig.label}
-                  </div>
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 ml-1 opacity-70" />
+                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${activeRole.dot}`} />
+                <span>{activeRole.label}</span>
+                {!isAuthenticated && (
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                )}
               </button>
 
-              {roleDropdownOpen && (
+              {!isAuthenticated && roleMenuOpen && (
                 <>
                   <div
                     className="fixed inset-0 z-40"
-                    onClick={() => setRoleDropdownOpen(false)}
+                    onClick={() => setRoleMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-800 bg-slate-900 shadow-2xl p-2 z-50 text-slate-100">
-                    <div className="px-3 py-2 border-b border-slate-800 text-xs text-slate-400">
-                      <div className="font-semibold text-white">Select Active Role</div>
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-[#0c1120] border border-slate-700/80 shadow-2xl shadow-black/80 p-1.5 z-50">
+                    <div className="px-3 py-2 border-b border-slate-800/80 mb-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                        <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+                        <span>Operational Role</span>
+                      </div>
                       <p className="text-[11px] text-slate-400 mt-0.5">
-                        Permissions and store validation react immediately.
+                        Or sign up with your own role
                       </p>
                     </div>
-                    <div className="py-1 space-y-1">
+
+                    <div className="space-y-0.5">
                       {ROLES_LIST.map((r) => {
                         const isCurrent = r.role === currentRole;
                         const defaultUser = DEFAULT_USERS[r.role];
                         return (
                           <button
+                            type="button"
                             key={r.role}
                             onClick={() => {
                               switchRole(r.role);
-                              setRoleDropdownOpen(false);
+                              setRoleMenuOpen(false);
                             }}
-                            className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-start gap-2.5 ${
-                              isCurrent
-                                ? 'bg-slate-800 text-white border border-slate-700'
-                                : 'hover:bg-slate-800/60 text-slate-300'
-                            }`}
-                          >
-                            <span
-                              className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${
-                                isCurrent ? 'bg-red-400' : 'bg-slate-600'
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors ${isCurrent
+                                ? 'bg-white/[0.08] text-white'
+                                : 'text-slate-300 hover:bg-white/[0.04]'
                               }`}
-                            />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between">
-                                <span className="font-semibold text-white">{r.label}</span>
-                                {isCurrent && (
-                                  <span className="text-[10px] text-red-400 font-mono">
-                                    ACTIVE
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${r.dot}`} />
+                              <div className="truncate">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-semibold text-white">
+                                    {r.label}
                                   </span>
-                                )}
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                                    {r.badge}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-slate-400 truncate">
+                                  {defaultUser.name}
+                                </p>
                               </div>
-                              <p className="text-[11px] text-slate-400 truncate">
-                                {defaultUser.name}
-                              </p>
-                              <p className="text-[10px] text-slate-500 mt-0.5">
-                                {r.description}
-                              </p>
                             </div>
+                            {isCurrent && (
+                              <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                            )}
                           </button>
                         );
                       })}
@@ -257,91 +245,108 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Auth Actions: Authenticated (Dashboard & Logout) vs Unauthenticated (Sign In & Sign Up) */}
-            {mounted && user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+            {/* Auth / Dashboard Actions */}
+            {isAuthenticated ? (
+              <div className="flex items-center gap-1.5 pl-1.5 border-l border-white/10">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm shadow-red-950/40 transition-all hover:scale-[1.02]"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-white text-slate-950 hover:bg-slate-200 whitespace-nowrap transition-colors"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5 text-white" />
+                  <LayoutDashboard className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>Dashboard</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={logout}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-red-400 hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors"
+                  className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/[0.05] transition-colors flex-shrink-0"
                   title="Sign Out"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span className="hidden xl:inline">Logout</span>
+                  <LogOut className="w-4 h-4" />
                 </button>
-                <div className="hidden 2xl:flex items-center gap-2 pl-1 text-xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span className="text-slate-300 font-medium truncate max-w-[100px]">
-                    {user.name.split(' ')[0]}
-                  </span>
-                </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+              <div className="flex items-center gap-1.5 pl-1.5 border-l border-white/10">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-900 border border-slate-800 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] whitespace-nowrap transition-colors"
                 >
-                  <LogIn className="w-3.5 h-3.5 text-slate-400" />
+                  <LogIn className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>Sign In</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-500 text-white shadow-sm shadow-red-950/40 transition-all hover:scale-[1.02]"
+                  className="inline-flex items-center gap-1 px-3 xl:px-3.5 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-white text-slate-950 hover:bg-slate-200 whitespace-nowrap transition-colors"
                 >
-                  <UserPlus className="w-3.5 h-3.5 text-white" />
+                  <UserPlus className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>Sign Up</span>
                 </Link>
               </div>
             )}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-              className="sm:hidden px-2 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700"
+          {/* Mobile Hamburger */}
+          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
+            <Link
+              href="/report-incident"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white whitespace-nowrap"
             >
-              {currentRole}
-            </button>
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>Report</span>
+            </Link>
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
-              aria-label="Toggle navigation menu"
+              className="p-2 rounded-lg text-slate-300 hover:text-white bg-white/[0.05] border border-white/10"
+              aria-label="Toggle Menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-6 space-y-4">
-          {/* Mobile Auth Actions */}
-          <div className="pb-3 border-b border-slate-800">
-            {mounted && user ? (
+        <div className="md:hidden bg-[#080c18] border-t border-white/10 px-4 py-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {NAV_LINKS.map((link) => {
+              const Icon = link.icon;
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium ${isActive
+                      ? 'bg-white/10 text-white font-semibold'
+                      : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                    }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-rose-400' : 'text-slate-500'}`} />
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-white/10">
+            {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-950/50"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white text-slate-950 text-sm font-semibold"
                 >
                   <LayoutDashboard className="w-4 h-4" />
-                  Command Dashboard
+                  <span>Dashboard ({activeRole.label})</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={() => {
                     logout();
                     setMobileMenuOpen(false);
                   }}
-                  className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-red-400"
+                  className="px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm font-medium text-slate-300"
                 >
                   Logout
                 </button>
@@ -351,94 +356,21 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm font-medium text-white"
                 >
-                  <LogIn className="w-3.5 h-3.5 text-slate-400" />
-                  Sign In
+                  <LogIn className="w-4 h-4" />
+                  <span>Sign In</span>
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-950/40"
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-white text-slate-950 text-sm font-semibold"
                 >
-                  <UserPlus className="w-3.5 h-3.5 text-white" />
-                  Sign Up
+                  <UserPlus className="w-4 h-4" />
+                  <span>Sign Up</span>
                 </Link>
               </div>
             )}
-          </div>
-
-          <div className="space-y-1">
-            {NAV_LINKS.map((link) => {
-              const Icon = link.icon;
-              const isActive = pathname === link.href;
-
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    link.highlight
-                      ? 'bg-red-600 text-white font-semibold'
-                      : isActive
-                      ? 'bg-slate-800 text-white font-semibold'
-                      : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 text-slate-400" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Mobile Role Switcher */}
-          <div className="pt-3 border-t border-slate-800">
-            <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-              Switch Active Demo Role
-            </div>
-            <div className="grid grid-cols-1 gap-1.5">
-              {ROLES_LIST.map((r) => {
-                const isCurrent = r.role === currentRole;
-                const defaultUser = DEFAULT_USERS[r.role];
-                return (
-                  <button
-                    key={r.role}
-                    onClick={() => {
-                      switchRole(r.role);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left ${
-                      isCurrent
-                        ? 'bg-slate-800 text-white font-bold border border-slate-700'
-                        : 'bg-slate-900/60 text-slate-300 hover:bg-slate-900'
-                    }`}
-                  >
-                    <div>
-                      <div className="font-semibold text-white">{r.label}</div>
-                      <div className="text-[11px] text-slate-400">{defaultUser.name}</div>
-                    </div>
-                    {isCurrent && (
-                      <span className="text-[10px] text-red-400 font-mono font-bold">
-                        ACTIVE
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Emergency Direct Dial for Mobile */}
-          <div className="pt-2">
-            <a
-              href="tel:999"
-              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold transition-colors"
-            >
-              <PhoneCall className="w-4 h-4" />
-              Call National Emergency 999
-            </a>
           </div>
         </div>
       )}

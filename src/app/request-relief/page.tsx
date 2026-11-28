@@ -17,12 +17,12 @@ import {
   Loader2,
   Utensils,
   Droplet,
-  FirstAid,
+  Activity,
   Home,
   LifeBuoy,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
-import { EmergencyRequest } from '@/lib/types';
+import { EmergencyRequest, RequestCategory, UrgencyLevel, SeverityLevel } from '@/lib/types';
 
 const DISTRICT_COORDINATES: Record<string, [number, number]> = {
   Sylhet: [24.8949, 91.8687],
@@ -42,13 +42,13 @@ const DISTRICT_COORDINATES: Record<string, [number, number]> = {
   Barisal: [22.701, 90.3535],
 };
 
-const AID_CATEGORIES: { id: EmergencyRequest['category']; label: string; desc: string; icon: typeof Utensils }[] = [
-  { id: 'FOOD', label: 'Dry Food Rations & Cooked Meals', desc: 'Rice, lentils, high-energy biscuits, family ration kits', icon: Utensils },
-  { id: 'DRINKING_WATER', label: 'Clean Drinking Water & Water Purification', desc: 'Jerry cans, water purification tablets (WPT), halogen tablets', icon: Droplet },
-  { id: 'MEDICAL', label: 'Emergency Medicine & First Aid Trauma', desc: 'ORS, saline, antivenom, antibiotics, trauma bandages', icon: AlertTriangle },
-  { id: 'RESCUE', label: 'Swift Boat Rescue & Evacuation Flotilla', desc: 'Stranded on rooftops, surrounded by surging water, urgent extraction', icon: LifeBuoy },
-  { id: 'SHELTER', label: 'Emergency Shelter Space & Bedding', desc: 'Intake admissions, tarpaulins, dry clothes, mosquito nets', icon: Home },
-  { id: 'BABY_FOOD', label: 'Infant & Maternal Nutrition', desc: 'Infant formula, baby cereals, lactating mother nourishment', icon: HeartHandshake },
+const AID_CATEGORIES: { id: RequestCategory; label: string; desc: string; icon: typeof Utensils }[] = [
+  { id: 'DRY_FOOD', label: 'Dry Food Rations & Biscuits', desc: 'Rice, lentils, high-energy biscuits, family ration kits', icon: Utensils },
+  { id: 'DRINKING_WATER', label: 'Clean Drinking Water & WPT Tablets', desc: 'Jerry cans, water purification tablets (WPT), halogen tablets', icon: Droplet },
+  { id: 'MEDICAL_AID', label: 'Emergency Medicine & First Aid Trauma', desc: 'ORS, saline, antivenom, antibiotics, trauma bandages', icon: Activity },
+  { id: 'RESCUE_EVACUATION', label: 'Swift Boat Rescue & Evacuation Flotilla', desc: 'Stranded on rooftops, surrounded by surging water, urgent extraction', icon: LifeBuoy },
+  { id: 'SHELTER_KIT', label: 'Emergency Shelter Space & Bedding', desc: 'Intake admissions, tarpaulins, dry clothes, mosquito nets', icon: Home },
+  { id: 'BABY_CARE', label: 'Infant & Maternal Nutrition', desc: 'Infant formula, baby cereals, lactating mother nourishment', icon: HeartHandshake },
 ];
 
 export default function RequestReliefPage() {
@@ -58,8 +58,8 @@ export default function RequestReliefPage() {
   const [requesterPhone, setReporterPhone] = useState('+8801');
   const [district, setDistrict] = useState('Sylhet');
   const [upazila, setUpazila] = useState('');
-  const [category, setCategory] = useState<EmergencyRequest['category']>('FOOD');
-  const [urgency, setUrgency] = useState<EmergencyRequest['urgency']>('HIGH');
+  const [category, setCategory] = useState<RequestCategory>('DRY_FOOD');
+  const [urgency, setUrgency] = useState<UrgencyLevel>('HIGH');
   const [affectedPeopleCount, setAffectedPeopleCount] = useState('12');
   const [infantsCount, setInfantsCount] = useState('2');
   const [elderlyCount, setElderlyCount] = useState('2');
@@ -84,6 +84,8 @@ export default function RequestReliefPage() {
     const peopleCount = Math.max(1, parseInt(affectedPeopleCount, 10) || 1);
 
     try {
+      const severityVal: SeverityLevel = urgency === 'CRITICAL' ? 'CRITICAL' : urgency === 'HIGH' ? 'HIGH' : 'MEDIUM';
+
       // 1. Instantly register in reactive ReliefGrid client store
       const newReq = createEmergencyRequest({
         requesterName: requesterName.trim(),
@@ -92,15 +94,16 @@ export default function RequestReliefPage() {
           division: 'Sylhet',
           district,
           upazila: upazila.trim(),
-          coordinates: coords,
           address: `${upazila.trim()}, ${district} District`,
+          latitude: coords[0],
+          longitude: coords[1],
         },
         affectedPeopleCount: peopleCount,
         infantsCount: parseInt(infantsCount, 10) || 0,
         elderlyCount: parseInt(elderlyCount, 10) || 0,
         category,
         urgency,
-        severity: urgency === 'CRITICAL' ? 'CRITICAL' : urgency === 'HIGH' ? 'HIGH' : 'MODERATE',
+        severity: severityVal,
         details: details.trim(),
       });
 
@@ -168,7 +171,7 @@ export default function RequestReliefPage() {
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
                 </span>
                 <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-400">
-                  National Relief Allocation & SOS Dispatch
+                  National Relief Allocation &amp; SOS Dispatch
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
@@ -223,7 +226,7 @@ export default function RequestReliefPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-950/40 transition-all hover:scale-[1.02]"
               >
                 <MapPin className="w-3.5 h-3.5" />
-                <span>View Incident & Aid Map</span>
+                <span>View Incident &amp; Aid Map</span>
               </Link>
               <button
                 onClick={resetForm}
@@ -334,12 +337,12 @@ export default function RequestReliefPage() {
                   </label>
                   <select
                     value={urgency}
-                    onChange={(e) => setUrgency(e.target.value as EmergencyRequest['urgency'])}
+                    onChange={(e) => setUrgency(e.target.value as UrgencyLevel)}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   >
                     <option value="CRITICAL">CRITICAL (Immediate Life &amp; Starvation Threat)</option>
                     <option value="HIGH">HIGH (Supplies Expiring within 12 Hours)</option>
-                    <option value="MODERATE">MODERATE (Required within 24-48 Hours)</option>
+                    <option value="MEDIUM">MEDIUM (Required within 24-48 Hours)</option>
                     <option value="LOW">LOW (Standard Replenishment)</option>
                   </select>
                 </div>
