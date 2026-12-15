@@ -87,7 +87,7 @@ export default function ReportIncidentPage() {
     const displacedCount = Math.max(0, parseInt(displacedPeople, 10) || 0);
 
     try {
-      // 1. Instantly register in reactive ReliefGrid client store
+      // 1. Register in reactive ReliefGrid client store (also syncs to Express backend via incidentsApi)
       const newIncident = createIncident({
         title: title.trim(),
         description: description.trim(),
@@ -107,27 +107,6 @@ export default function ReportIncidentPage() {
         waterLevelMeters: parseFloat(waterLevelMeters) || undefined,
         tags: [disasterType.toLowerCase(), district.toLowerCase(), 'public-report'],
       });
-
-      // 2. Persist to Express backend MongoDB if reachable
-      try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-        await fetch(`${apiUrl}/incidents`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: title.trim(),
-            description: description.trim(),
-            district,
-            location: `${upazila.trim()}, ${district}`,
-            severity: severity.toLowerCase(),
-            status: 'active',
-            affectedPeople: affectedCount,
-            reportedAt: new Date().toISOString(),
-          }),
-        });
-      } catch (backendErr) {
-        console.warn('Backend server sync deferred (local store updated):', backendErr);
-      }
 
       setSubmittedIncident({
         id: newIncident.id,

@@ -10,9 +10,6 @@ import {
   Mail,
   Phone,
   Building2,
-  HeartHandshake,
-  Users,
-  Compass,
   ArrowRight,
   Radio,
   CheckCircle2,
@@ -33,7 +30,7 @@ const DISTRICT_OPTIONS = [
   'Satkhira',
   'Khulna',
   'Bhola',
-  'Cox\'s Bazar',
+  "Cox's Bazar",
   'Sirajganj',
   'Netrokona',
   'Dhaka',
@@ -41,11 +38,22 @@ const DISTRICT_OPTIONS = [
   'Barisal',
 ];
 
-const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: string; desc: string }[] = [
+const QUICK_JOIN_ROLES: {
+  role: Role;
+  label: string;
+  badge: string;
+  demoEmail: string;
+  demoPassword: string;
+  organizationId?: string;
+  color: string;
+  desc: string;
+}[] = [
   {
     role: 'COORDINATOR',
     label: 'Emergency Coordinator',
     badge: 'Field Ops Center',
+    demoEmail: 'coordinator@reliefgrid.bd',
+    demoPassword: 'Coordinator@123',
     color: 'bg-blue-950/40 border-blue-500/40 text-blue-300',
     desc: 'Regional incident verification, priority scoring, and flotilla tasking.',
   },
@@ -53,6 +61,8 @@ const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: strin
     role: 'ADMIN',
     label: 'System Admin',
     badge: 'National Director',
+    demoEmail: 'admin@reliefgrid.bd',
+    demoPassword: 'Admin@123',
     color: 'bg-red-950/40 border-red-500/40 text-red-300',
     desc: 'Strategic inter-agency authority and platform security.',
   },
@@ -60,6 +70,9 @@ const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: strin
     role: 'ORGANIZATION',
     label: 'Relief Organization',
     badge: 'NGO / Gov Logistics',
+    demoEmail: 'organization@reliefgrid.bd',
+    demoPassword: 'Organization@123',
+    organizationId: 'org-bdrcs-01',
     color: 'bg-purple-950/40 border-purple-500/40 text-purple-300',
     desc: 'Inventory consignments, warehouse dispatch, and zero over-allocation.',
   },
@@ -67,6 +80,8 @@ const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: strin
     role: 'SHELTER_MANAGER',
     label: 'Shelter Manager',
     badge: 'School & Cyclone Shelter',
+    demoEmail: 'shelter@reliefgrid.bd',
+    demoPassword: 'Shelter@123',
     color: 'bg-amber-950/40 border-amber-500/40 text-amber-300',
     desc: 'Evacuee intake register, bed allocation, and humanitarian facilities safety.',
   },
@@ -74,6 +89,8 @@ const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: strin
     role: 'VOLUNTEER',
     label: 'Frontline Volunteer',
     badge: 'Rapid Rescue & First Aid',
+    demoEmail: 'volunteer@reliefgrid.bd',
+    demoPassword: 'Volunteer@123',
     color: 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300',
     desc: 'Swift rescue boat crew, emergency medical nursing, and food distribution.',
   },
@@ -81,32 +98,50 @@ const QUICK_JOIN_ROLES: { role: Role; label: string; badge: string; color: strin
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register, setDemoSession } = useAuth();
-  const { switchRole, setCurrentUser } = useReliefStore();
+  const { register, demoLogin } = useAuth();
+  const { setAuthSession } = useReliefStore();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('+8801');
-  const [selectedRole, setSelectedRole] = useState<'coordinator' | 'admin'>('coordinator');
+  const [selectedRole, setSelectedRole] = useState<Role>('COORDINATOR');
+  const [organizationId, setOrganizationId] = useState('');
   const [district, setDistrict] = useState('Sylhet');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState<Role | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Quick 1-click join demo
-  const handleQuickJoin = (role: Role) => {
-    switchRole(role);
-    const demoUser = DEFAULT_USERS[role];
-    setCurrentUser(demoUser);
-    setDemoSession({
-      name: demoUser.name,
-      email: demoUser.email,
-      role: role.toLowerCase(),
-      district: demoUser.district,
-      badge: demoUser.badge,
-    });
-    router.push('/dashboard');
+  // Quick 1-click demo login via JWT backend API
+  const handleQuickJoin = async (item: (typeof QUICK_JOIN_ROLES)[number]) => {
+    setErrorMessage(null);
+    setDemoLoadingRole(item.role);
+
+    try {
+      const demoUser = DEFAULT_USERS[item.role];
+      const res = await demoLogin({
+        name: demoUser.name,
+        email: item.demoEmail,
+        password: item.demoPassword,
+        role: item.role,
+        organizationId: item.organizationId,
+        district: demoUser.district,
+        phone: demoUser.phone,
+      });
+
+      if (res.success && res.token && res.user) {
+        setAuthSession(res.user, res.token);
+        router.push('/dashboard');
+      } else {
+        setErrorMessage(res.message || `Quick join failed for ${item.label}.`);
+        setDemoLoadingRole(null);
+      }
+    } catch (err) {
+      console.error('Quick join error:', err);
+      setErrorMessage('Unable to connect to authentication server.');
+      setDemoLoadingRole(null);
+    }
   };
 
   // Standard registration submit
@@ -142,17 +177,13 @@ export default function RegisterPage() {
         email: email.trim(),
         password,
         role: selectedRole,
+        organizationId: organizationId.trim() || undefined,
         district,
         phone: phone.trim(),
       });
 
-      if (res.success) {
-        // Sync store role
-        if (selectedRole === 'admin') {
-          switchRole('ADMIN');
-        } else {
-          switchRole('COORDINATOR');
-        }
+      if (res.success && res.token && res.user) {
+        setAuthSession(res.user, res.token);
         router.push('/dashboard');
       } else {
         setErrorMessage(res.message || 'Registration failed. Please check the entered data.');
@@ -184,8 +215,8 @@ export default function RegisterPage() {
             Register for ReliefGrid Disaster Network
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-            Join the national response ecosystem. Onboard as an authorized Emergency Coordinator
-            or Administrator into Bangladesh&apos;s unified crisis command grid.
+            Join the national response ecosystem. Onboard as an authorized Emergency Coordinator,
+            Relief Organization, Shelter Manager, Volunteer, or Administrator.
           </p>
         </div>
 
@@ -201,7 +232,7 @@ export default function RegisterPage() {
               </h2>
             </div>
             <span className="text-[11px] font-mono text-slate-400 bg-slate-950/80 border border-slate-800 px-2.5 py-0.5 rounded-full">
-              Verified Auth Required
+              JWT Protected API
             </span>
           </div>
 
@@ -304,12 +335,34 @@ export default function RegisterPage() {
                 </label>
                 <select
                   value={selectedRole}
-                  onChange={(e) => setSelectedRole(e.target.value as 'coordinator' | 'admin')}
+                  onChange={(e) => setSelectedRole(e.target.value as Role)}
                   className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                 >
-                  <option value="coordinator">Emergency Coordinator (Regional Ops Commander)</option>
-                  <option value="admin">System Admin (National Director / MoDMR)</option>
+                  <option value="COORDINATOR">Emergency Coordinator (Regional Ops Commander)</option>
+                  <option value="ADMIN">System Admin (National Director / MoDMR)</option>
+                  <option value="ORGANIZATION">Relief Organization (NGO / Supply Logistics)</option>
+                  <option value="SHELTER_MANAGER">Shelter Manager (Safe Haven Intake)</option>
+                  <option value="VOLUNTEER">Frontline Volunteer (Rescue &amp; Field Aid)</option>
                 </select>
+              </div>
+
+              {/* Optional Organization ID */}
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  Organization ID (Optional)
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <Building2 className="w-4 h-4" />
+                  </div>
+                  <input
+                    type="text"
+                    value={organizationId}
+                    onChange={(e) => setOrganizationId(e.target.value)}
+                    placeholder="e.g. org-bdrcs-01"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                  />
+                </div>
               </div>
 
               {/* Password */}
@@ -336,7 +389,7 @@ export default function RegisterPage() {
               </div>
 
               {/* Confirm Password */}
-              <div className="sm:col-span-2">
+              <div>
                 <label className="block text-xs font-medium text-slate-300 mb-1.5">
                   Confirm Password
                 </label>
@@ -369,7 +422,7 @@ export default function RegisterPage() {
             {/* Submit Button with Loading Spinner */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || demoLoadingRole !== null}
               className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
@@ -380,7 +433,7 @@ export default function RegisterPage() {
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Complete Registration & Open Command Dashboard</span>
+                  <span>Complete Registration &amp; Open Command Dashboard</span>
                 </>
               )}
             </button>
@@ -396,7 +449,7 @@ export default function RegisterPage() {
         </div>
 
         {/* ===================================================================
-            SECTION 2: ONE-CLICK QUICK JOIN DEMO BUTTONS
+            SECTION 2: ONE-CLICK QUICK JOIN DEMO BUTTONS (via JWT API)
         =================================================================== */}
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
@@ -407,31 +460,44 @@ export default function RegisterPage() {
               </h2>
             </div>
             <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-full">
-              Instant Activation
+              JWT Backend Authenticated
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {QUICK_JOIN_ROLES.map((item) => (
-              <button
-                key={item.role}
-                type="button"
-                onClick={() => handleQuickJoin(item.role)}
-                className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between hover:scale-[1.02] shadow-sm ${item.color}`}
-              >
-                <div>
-                  <div className="font-bold text-white text-xs">{item.label}</div>
-                  <div className="text-[10px] text-slate-300 font-mono mt-0.5">{item.badge}</div>
-                  <div className="text-[10px] text-slate-400 mt-2 line-clamp-2 leading-relaxed">
-                    {item.desc}
+            {QUICK_JOIN_ROLES.map((item) => {
+              const isRoleLoading = demoLoadingRole === item.role;
+              return (
+                <button
+                  key={item.role}
+                  type="button"
+                  disabled={demoLoadingRole !== null || isLoading}
+                  onClick={() => handleQuickJoin(item)}
+                  className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between hover:scale-[1.02] shadow-sm disabled:opacity-60 ${item.color}`}
+                >
+                  <div>
+                    <div className="font-bold text-white text-xs">{item.label}</div>
+                    <div className="text-[10px] text-slate-300 font-mono mt-0.5">{item.badge}</div>
+                    <div className="text-[10px] text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                      {item.desc}
+                    </div>
                   </div>
-                </div>
-                <div className="pt-2 mt-2 border-t border-slate-800/60 text-[11px] font-bold text-white flex items-center justify-between">
-                  <span>Activate Demo</span>
-                  <ArrowRight className="w-3 h-3" />
-                </div>
-              </button>
-            ))}
+                  <div className="pt-2 mt-2 border-t border-slate-800/60 text-[11px] font-bold text-white flex items-center justify-between">
+                    {isRoleLoading ? (
+                      <>
+                        <span>Signing in...</span>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Activate Demo</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 

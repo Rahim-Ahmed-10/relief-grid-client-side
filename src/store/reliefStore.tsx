@@ -52,6 +52,20 @@ import {
   calculateIncidentPriority,
 } from '../lib/priority';
 import { getInitialSeedData, SeedData } from '../lib/seedData';
+import {
+  authApi,
+  incidentsApi,
+  allocationsApi,
+  sheltersApi,
+  suppliesApi,
+  requestsApi,
+  getStoredToken,
+  setStoredToken,
+  setStoredUser,
+  clearAuthStorage,
+  subscribeAuthCleared,
+  BackendUser,
+} from '../lib/api';
 
 // ============================================================================
 // STORE METHOD SIGNATURES & INTERFACES
@@ -154,8 +168,12 @@ export interface ReliefContextType {
   // 1. Role & Identity Management
   currentRole: Role;
   currentUser: User;
+  authToken: string | null;
+  isAuthenticated: boolean;
   switchRole: (role: Role) => void;
   setCurrentUser: (user: User) => void;
+  setAuthSession: (user: BackendUser | User, token: string) => void;
+  logout: () => void;
 
   // 2. Permission Helpers
   hasPermission: (permission: Permission) => boolean;
@@ -244,6 +262,64 @@ export function ReliefProvider({
   // Identity & Role state
   const [currentRole, setCurrentRole] = useState<Role>(initialRole);
   const [currentUser, setCurrentUser] = useState<User>(DEFAULT_USERS[initialRole]);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+
+  const normalizeUser = useCallback(
+    (rawUser: BackendUser | User): { role: Role; user: User } => {
+      const upperRole = String(rawUser.role || initialRole).toUpperCase() as Role;
+      const validRole: Role = upperRole in DEFAULT_USERS ? upperRole : initialRole;
+      const fallbackUser = DEFAULT_USERS[validRole];
+
+      return {
+        role: validRole,
+        user: {
+          id: rawUser.id || fallbackUser.id,
+          name: rawUser.name || fallbackUser.name,
+          email: rawUser.email || fallbackUser.email,
+          role: validRole,
+          phone: rawUser.phone || fallbackUser.phone,
+          organizationId: rawUser.organizationId || fallbackUser.organizationId,
+          district: rawUser.district || fallbackUser.district,
+          badge: (rawUser as User).badge || fallbackUser.badge,
+          avatar: (rawUser as User).avatar || fallbackUser.avatar,
+        },
+      };
+    },
+    [initialRole]
+  );
+
+  const setAuthSession = useCallback(
+    (rawUser: BackendUser | User, token: string) => {
+      const { role, user } = normalizeUser(rawUser);
+      setAuthToken(token);
+      setCurrentRole(role);
+      setCurrentUser(user);
+      setStoredToken(token);
+      setStoredUser(user);
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('reliefgrid_role', role);
+        }
+      } catch {}
+    },
+    [normalizeUser]
+  );
+
+  const logout = useCallback(() => {
+    clearAuthStorage();
+    setAuthToken(null);
+    setCurrentRole(initialRole);
+    setCurrentUser(DEFAULT_USERS[initialRole]);
+  }, [initialRole]);
+
+  // Listen for 401 or external logout clearing auth storage
+  useEffect(() => {
+    return subscribeAuthCleared(() => {
+      setAuthToken(null);
+      setCurrentRole(initialRole);
+      setCurrentUser(DEFAULT_USERS[initialRole]);
+    });
+  }, [initialRole]);
 
   // Main Domain State
   const [organizations, setOrganizations] = useState<Organization[]>(seed.organizations);
@@ -316,6 +392,41 @@ export function ReliefProvider({
       // LocalStorage access may fail in private browsing; ignore gracefully
     }
   }, []);
+
+  // Restore authenticated session and role from Express backend via GET /api/auth/me
+  useEffect(() => {
+    let active = true;
+    const token = getStoredToken();
+    if (!token) return;
+
+    authApi
+      .me(token)
+      .then((res) => {
+        if (!active) return;
+        if (res.ok && res.data.success && res.data.user) {
+          const { role, user } = normalizeUser(res.data.user);
+          setAuthToken(token);
+          setCurrentRole(role);
+          setCurrentUser(user);
+          setStoredUser(user);
+          try {
+            localStorage.setItem('reliefgrid_role', role);
+          } catch {}
+        } else if (res.status === 401) {
+          clearAuthStorage();
+          setAuthToken(null);
+          setCurrentRole(initialRole);
+          setCurrentUser(DEFAULT_USERS[initialRole]);
+        }
+      })
+      .catch(() => {
+        // Keep local UI operational if backend is temporarily offline
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [normalizeUser, initialRole]);
 
   // Sync state changes to localStorage strictly after initial mount
   const isInitialMount = useRef(true);
@@ -574,6 +685,20 @@ export function ReliefProvider({
         `Allocated ${requestedQty} ${targetResource.unit} of "${targetResource.name}" to ${input.allocatedTo}. Stock remaining: ${newAvailableQty} ${targetResource.unit}.`
       );
 
+      // 9. Sync protected resource allocation to Express backend with Bearer token
+      if (getStoredToken()) {
+        void allocationsApi
+          .create({
+            supplyId: targetResource.id,
+            quantity: requestedQty,
+            allocatedTo: input.allocatedTo,
+            district: input.allocatedTo,
+            incidentId: input.incidentId,
+            notes: input.notes,
+          })
+          .catch(() => {});
+      }
+
       return {
         success: true,
         allocation: newAllocation,
@@ -683,6 +808,22 @@ export function ReliefProvider({
         `Added new resource "${newResource.name}" with initial stock of ${newResource.totalQuantity} ${newResource.unit}.`
       );
 
+      if (getStoredToken()) {
+        void suppliesApi
+          .create({
+            itemName: newResource.name,
+            category: newResource.category,
+            quantity: newResource.totalQuantity,
+            unit: newResource.unit,
+            warehouseLocation:
+              newResource.warehouseLocation?.address ||
+              newResource.warehouseLocation?.district ||
+              'Dhaka Central Depot',
+            status: 'Available',
+          })
+          .catch(() => {});
+      }
+
       return { success: true, resource: newResource };
     },
     [hasPermission, currentRole, logActivity]
@@ -756,6 +897,17 @@ export function ReliefProvider({
         targetShelter.id,
         `Updated occupancy for "${targetShelter.name}" to ${occupancy}/${targetShelter.capacity} (${Math.round(ratio * 100)}%). Status: ${status}.`
       );
+
+      // Sync protected shelter occupancy update to Express backend with Bearer token
+      if (getStoredToken()) {
+        const backendStatus = status === 'FULL' ? 'full' : 'open';
+        void sheltersApi
+          .update(targetShelter.id, {
+            currentOccupancy: occupancy,
+            status: backendStatus,
+          })
+          .catch(() => {});
+      }
 
       return {
         success: true,
@@ -923,6 +1075,23 @@ export function ReliefProvider({
         `Created incident "${partialIncident.title}" (${partialIncident.severity} severity) in ${partialIncident.location.district}.`
       );
 
+      // Sync incident creation to Express backend (with Bearer token if logged in)
+      void incidentsApi
+        .create({
+          title: partialIncident.title,
+          description: partialIncident.description,
+          district: partialIncident.location.district,
+          location: partialIncident.location.address || partialIncident.location.upazila,
+          severity:
+            partialIncident.severity === 'MEDIUM'
+              ? 'moderate'
+              : partialIncident.severity.toLowerCase(),
+          status: 'active',
+          affectedPeople: partialIncident.affectedPeopleCount,
+          reportedAt: partialIncident.reportedAt,
+        })
+        .catch(() => {});
+
       return partialIncident;
     },
     [hasPermission, currentUser, logActivity]
@@ -957,6 +1126,11 @@ export function ReliefProvider({
         incidentId,
         `Updated incident status to ${status}.`
       );
+
+      if (getStoredToken()) {
+        const backendStatus = status === 'RESOLVED' || status === 'CONTAINED' ? 'resolved' : 'active';
+        void incidentsApi.update(incidentId, { status: backendStatus }).catch(() => {});
+      }
     },
     [hasPermission, currentRole, logActivity]
   );
@@ -1070,6 +1244,18 @@ export function ReliefProvider({
         requestId,
         `Emergency request ${requestId} status updated to ${status}.`
       );
+
+      if (getStoredToken()) {
+        const backendStatus =
+          status === 'FULFILLED'
+            ? 'fulfilled'
+            : status === 'CANCELLED'
+            ? 'cancelled'
+            : status === 'IN_PROGRESS'
+            ? 'in-progress'
+            : 'pending';
+        void requestsApi.update(requestId, { status: backendStatus }).catch(() => {});
+      }
     },
     [logActivity]
   );
@@ -1251,8 +1437,12 @@ export function ReliefProvider({
     () => ({
       currentRole,
       currentUser,
+      authToken,
+      isAuthenticated: Boolean(authToken),
       switchRole,
       setCurrentUser,
+      setAuthSession,
+      logout,
       hasPermission,
       permissions,
       canAllocateResources,
@@ -1296,8 +1486,11 @@ export function ReliefProvider({
     [
       currentRole,
       currentUser,
+      authToken,
       switchRole,
       setCurrentUser,
+      setAuthSession,
+      logout,
       hasPermission,
       permissions,
       canAllocateResources,

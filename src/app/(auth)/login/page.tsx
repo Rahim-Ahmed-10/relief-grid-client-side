@@ -18,7 +18,6 @@ import {
   AlertCircle,
   Loader2,
   KeyRound,
-  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useReliefStore } from '@/store/reliefStore';
@@ -28,6 +27,9 @@ interface DemoRoleConfig {
   role: Role;
   title: string;
   badge: string;
+  demoEmail: string;
+  demoPassword: string;
+  organizationId?: string;
   user: (typeof DEFAULT_USERS)[Role];
   desc: string;
   color: string;
@@ -41,6 +43,8 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     role: 'COORDINATOR',
     title: 'Emergency Coordinator',
     badge: 'Sylhet Ops Commander',
+    demoEmail: 'coordinator@reliefgrid.bd',
+    demoPassword: 'Coordinator@123',
     user: DEFAULT_USERS.COORDINATOR,
     desc: 'Incident priority triage, rescue flotilla dispatch, and multi-district emergency tasking.',
     color: 'text-blue-400',
@@ -52,6 +56,8 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     role: 'ADMIN',
     title: 'System Admin',
     badge: 'MoDMR National Director',
+    demoEmail: 'admin@reliefgrid.bd',
+    demoPassword: 'Admin@123',
     user: DEFAULT_USERS.ADMIN,
     desc: 'National command authority, full security privileges, and strategic inter-agency oversight.',
     color: 'text-red-400',
@@ -63,6 +69,9 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     role: 'ORGANIZATION',
     title: 'Relief Organization',
     badge: 'BDRCS Disaster Lead',
+    demoEmail: 'organization@reliefgrid.bd',
+    demoPassword: 'Organization@123',
+    organizationId: 'org-bdrcs-01',
     user: DEFAULT_USERS.ORGANIZATION,
     desc: 'Warehouse inventory supply chains, zero over-allocation guarantees, and convoy transit.',
     color: 'text-purple-400',
@@ -74,6 +83,8 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     role: 'SHELTER_MANAGER',
     title: 'Shelter Manager',
     badge: 'Cyclone Killa Commander',
+    demoEmail: 'shelter@reliefgrid.bd',
+    demoPassword: 'Shelter@123',
     user: DEFAULT_USERS.SHELTER_MANAGER,
     desc: 'Safe haven admissions, strict capacity invariant protection, and evacuee dignity care.',
     color: 'text-amber-400',
@@ -85,6 +96,8 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     role: 'VOLUNTEER',
     title: 'Frontline Volunteer',
     badge: 'Rapid Rescue Swimmer',
+    demoEmail: 'volunteer@reliefgrid.bd',
+    demoPassword: 'Volunteer@123',
     user: DEFAULT_USERS.VOLUNTEER,
     desc: 'Swift-water boat rescue, frontline first aid, and community ration distribution.',
     color: 'text-emerald-400',
@@ -96,13 +109,14 @@ const DEMO_ROLES: DemoRoleConfig[] = [
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, setDemoSession } = useAuth();
-  const { currentRole, switchRole, setCurrentUser } = useReliefStore();
+  const { login, demoLogin } = useAuth();
+  const { currentRole, setAuthSession } = useReliefStore();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [demoLoadingRole, setDemoLoadingRole] = useState<Role | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Fill pre-seeded credentials for rapid testing
@@ -112,19 +126,37 @@ export default function LoginPage() {
     setErrorMessage(null);
   };
 
-  // Instant demo access
-  const handleDemoLogin = (role: Role) => {
-    switchRole(role);
-    const demoUser = DEFAULT_USERS[role];
-    setCurrentUser(demoUser);
-    setDemoSession({
-      name: demoUser.name,
-      email: demoUser.email,
-      role: role.toLowerCase(),
-      district: demoUser.district,
-      badge: demoUser.badge,
-    });
-    router.push('/dashboard');
+  // One-click demo login: authenticates via POST /api/auth/login (or registers if unseeded),
+  // persists real JWT token + user to localStorage and reliefStore, then redirects to /dashboard.
+  const handleDemoLogin = async (item: DemoRoleConfig) => {
+    setErrorMessage(null);
+    setDemoLoadingRole(item.role);
+
+    try {
+      const res = await demoLogin({
+        name: item.user.name,
+        email: item.demoEmail,
+        password: item.demoPassword,
+        role: item.role,
+        organizationId: item.organizationId,
+        district: item.user.district,
+        phone: item.user.phone,
+      });
+
+      if (res.success && res.token && res.user) {
+        setAuthSession(res.user, res.token);
+        router.push('/dashboard');
+      } else {
+        setErrorMessage(
+          res.message || `Demo authentication failed for ${item.title}.`
+        );
+        setDemoLoadingRole(null);
+      }
+    } catch (err) {
+      console.error('Demo login error:', err);
+      setErrorMessage('Unable to reach backend authentication server.');
+      setDemoLoadingRole(null);
+    }
   };
 
   // Standard API Login
@@ -148,16 +180,13 @@ export default function LoginPage() {
     try {
       const res = await login(cleanEmail, password);
 
-      if (res.success) {
-        // Synchronize store role perspective if matching
-        if (cleanEmail.toLowerCase().includes('admin')) {
-          switchRole('ADMIN');
-        } else {
-          switchRole('COORDINATOR');
-        }
+      if (res.success && res.token && res.user) {
+        setAuthSession(res.user, res.token);
         router.push('/dashboard');
       } else {
-        setErrorMessage(res.message || 'Authentication failed. Please check your credentials.');
+        setErrorMessage(
+          res.message || 'Authentication failed. Please check your credentials.'
+        );
         setIsLoading(false);
       }
     } catch (err) {
@@ -274,20 +303,41 @@ export default function LoginPage() {
                 <KeyRound className="w-3.5 h-3.5 text-amber-400" />
                 <span className="font-semibold text-slate-300">Quick Test Credentials:</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleAutoFill('coordinator@reliefgrid.bd', 'Coordinator@123')}
                   className="px-2.5 py-1 rounded-lg bg-blue-950/60 hover:bg-blue-900/60 border border-blue-500/40 text-[11px] font-mono text-blue-300 transition-colors"
                 >
-                  Fill Coordinator
+                  Coordinator
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAutoFill('admin@reliefgrid.bd', 'Admin@123')}
                   className="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 text-[11px] font-mono text-red-300 transition-colors"
                 >
-                  Fill Admin
+                  Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAutoFill('organization@reliefgrid.bd', 'Organization@123')}
+                  className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/40 text-[11px] font-mono text-purple-300 transition-colors"
+                >
+                  Organization
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAutoFill('shelter@reliefgrid.bd', 'Shelter@123')}
+                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/40 text-[11px] font-mono text-amber-300 transition-colors"
+                >
+                  Shelter
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAutoFill('volunteer@reliefgrid.bd', 'Volunteer@123')}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/40 text-[11px] font-mono text-emerald-300 transition-colors"
+                >
+                  Volunteer
                 </button>
               </div>
             </div>
@@ -315,7 +365,7 @@ export default function LoginPage() {
             {/* Submit Button with Loading Spinner */}
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || demoLoadingRole !== null}
               className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
@@ -342,7 +392,7 @@ export default function LoginPage() {
         </div>
 
         {/* ===================================================================
-            SECTION 2: ONE-CLICK DEMO LOGIN (All 5 Roles)
+            SECTION 2: ONE-CLICK DEMO LOGIN (All 5 Roles via JWT API)
         =================================================================== */}
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
@@ -353,7 +403,7 @@ export default function LoginPage() {
               </h2>
             </div>
             <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-full">
-              No Password Required
+              JWT Backend Authenticated
             </span>
           </div>
 
@@ -361,13 +411,15 @@ export default function LoginPage() {
             {DEMO_ROLES.map((item) => {
               const Icon = item.icon;
               const isCurrent = currentRole === item.role;
+              const isRoleLoading = demoLoadingRole === item.role;
 
               return (
                 <button
                   key={item.role}
                   type="button"
-                  onClick={() => handleDemoLogin(item.role)}
-                  className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between group ${item.bg} ${item.border} ${
+                  disabled={demoLoadingRole !== null || isLoading}
+                  onClick={() => handleDemoLogin(item)}
+                  className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between group disabled:opacity-60 ${item.bg} ${item.border} ${
                     isCurrent ? 'ring-1 ring-red-500 shadow-md shadow-red-950/30' : ''
                   }`}
                 >
@@ -394,8 +446,17 @@ export default function LoginPage() {
                   </div>
 
                   <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs font-semibold text-white group-hover:text-red-400 transition-colors">
-                    <span>Enter as {item.user.name.split(' ')[0]}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    {isRoleLoading ? (
+                      <>
+                        <span>Signing in...</span>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Enter as {item.user.name.split(' ')[0]}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      </>
+                    )}
                   </div>
                 </button>
               );
