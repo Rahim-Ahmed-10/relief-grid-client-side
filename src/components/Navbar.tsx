@@ -66,29 +66,29 @@ export function Navbar() {
   const isAuthenticated = Boolean(mounted && user);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#060913]/95 backdrop-blur-xl border-b border-white/[0.08] overflow-x-clip">
+    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xs overflow-x-clip">
       {/* Slim Live Alert Strip */}
-      <div className="bg-gradient-to-r from-rose-950/90 via-[#140a14] to-[#060913] border-b border-rose-500/20">
+      <div className="bg-red-50 border-b border-red-200/80">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-8 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-semibold tracking-wide whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-100 border border-red-200 text-red-700 font-semibold tracking-wide whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
               LIVE OPS
             </span>
-            <span className="text-slate-300 truncate">
-              Level 3 Flood & Coastal Response — Sylhet, Feni, Kurigram & Khulna
+            <span className="text-slate-700 font-medium truncate">
+              Level 3 Flood &amp; Coastal Response — Sylhet, Feni, Kurigram &amp; Khulna
             </span>
           </div>
 
           <div className="flex items-center gap-3 flex-shrink-0">
-            <span className="hidden md:inline-flex items-center gap-1.5 text-slate-400 whitespace-nowrap">
-              <strong className="text-white font-semibold">{stats.activeIncidents}</strong> Active Alerts
+            <span className="hidden md:inline-flex items-center gap-1.5 text-slate-600 whitespace-nowrap">
+              <strong className="text-slate-900 font-semibold">{stats.activeIncidents}</strong> Active Alerts
             </span>
             <a
               href="tel:999"
-              className="inline-flex items-center gap-1.5 text-rose-300 hover:text-white font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-red-700 hover:text-red-900 font-semibold transition-colors whitespace-nowrap"
             >
-              <PhoneCall className="w-3 h-3 text-rose-400" />
+              <PhoneCall className="w-3 h-3 text-red-600" />
               <span>Emergency: 999 / 1090</span>
             </a>
           </div>
@@ -100,19 +100,19 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 gap-2 xl:gap-4">
           {/* Left: Clean Modern Brand Logo */}
           <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
-            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-600 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-600/25 ring-1 ring-white/15 group-hover:scale-105 transition-transform">
+            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center shadow-sm ring-1 ring-red-700/10 group-hover:scale-105 transition-transform">
               <Shield className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap">
-                  Relief<span className="text-rose-500">Grid</span>
+                <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
+                  Relief<span className="text-red-600">Grid</span>
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                   BD
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 leading-none hidden sm:block whitespace-nowrap">
+              <span className="text-[11px] text-slate-500 leading-none hidden sm:block whitespace-nowrap">
                 Crisis Command Network
               </span>
             </div>
@@ -128,18 +128,20 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all ${isActive
-                      ? 'text-white bg-white/[0.08]'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
-                    }`}
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all ${
+                    isActive
+                      ? 'text-slate-900 bg-slate-100 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                  }`}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 xl:w-4 xl:h-4 flex-shrink-0 ${isActive ? 'text-rose-400' : 'text-slate-500'
-                      }`}
+                    className={`w-3.5 h-3.5 xl:w-4 xl:h-4 flex-shrink-0 ${
+                      isActive ? 'text-red-600' : 'text-slate-500'
+                    }`}
                   />
                   <span>{link.label}</span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-rose-500 to-orange-400" />
+                    <span className="absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-gradient-to-r from-red-600 to-orange-500" />
                   )}
                 </Link>
               );
@@ -150,13 +152,13 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-2 flex-shrink-0">
             <Link
               href="/report-incident"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white shadow-md shadow-rose-950/50 ring-1 ring-rose-400/30 whitespace-nowrap transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm whitespace-nowrap transition-all"
             >
               <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
               <span>Report Incident</span>
             </Link>
 
-            {/* Role Badge / Switcher (Locked to User Role when Logged In) */}
+            {/* Role Badge / Switcher */}
             <div className="relative">
               <button
                 type="button"
@@ -171,15 +173,16 @@ export function Navbar() {
                     ? `Signed in as ${activeRole.label}`
                     : 'Switch Active Demo Role'
                 }
-                className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-medium border whitespace-nowrap transition-colors ${isAuthenticated
-                    ? 'bg-white/[0.06] text-slate-100 border-white/15 cursor-default'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 border-white/10 cursor-pointer'
-                  }`}
+                className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-medium border whitespace-nowrap transition-colors ${
+                  isAuthenticated
+                    ? 'bg-slate-100 text-slate-800 border-slate-200 cursor-default'
+                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300 cursor-pointer shadow-2xs'
+                }`}
               >
                 <span className={`w-2 h-2 rounded-full flex-shrink-0 ${activeRole.dot}`} />
                 <span>{activeRole.label}</span>
                 {!isAuthenticated && (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
                 )}
               </button>
 
@@ -189,13 +192,13 @@ export function Navbar() {
                     className="fixed inset-0 z-40"
                     onClick={() => setRoleMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-[#0c1120] border border-slate-700/80 shadow-2xl shadow-black/80 p-1.5 z-50">
-                    <div className="px-3 py-2 border-b border-slate-800/80 mb-1">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                        <Sparkles className="w-3.5 h-3.5 text-rose-400" />
+                  <div className="absolute right-0 mt-2 w-72 rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 z-50">
+                    <div className="px-3 py-2 border-b border-slate-200 mb-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                        <Sparkles className="w-3.5 h-3.5 text-red-600" />
                         <span>Operational Role</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         Or sign up with your own role
                       </p>
                     </div>
@@ -212,29 +215,30 @@ export function Navbar() {
                               switchRole(r.role);
                               setRoleMenuOpen(false);
                             }}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors ${isCurrent
-                                ? 'bg-white/[0.08] text-white'
-                                : 'text-slate-300 hover:bg-white/[0.04]'
-                              }`}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left transition-colors ${
+                              isCurrent
+                                ? 'bg-slate-100 text-slate-900'
+                                : 'text-slate-700 hover:bg-slate-50'
+                            }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span className={`w-2 h-2 rounded-full flex-shrink-0 ${r.dot}`} />
                               <div className="truncate">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-xs font-semibold text-white">
+                                  <span className="text-xs font-semibold text-slate-900">
                                     {r.label}
                                   </span>
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600">
                                     {r.badge}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-slate-400 truncate">
+                                <p className="text-[11px] text-slate-500 truncate">
                                   {defaultUser.name}
                                 </p>
                               </div>
                             </div>
                             {isCurrent && (
-                              <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                              <Check className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                             )}
                           </button>
                         );
@@ -247,10 +251,10 @@ export function Navbar() {
 
             {/* Auth / Dashboard Actions */}
             {isAuthenticated ? (
-              <div className="flex items-center gap-1.5 pl-1.5 border-l border-white/10">
+              <div className="flex items-center gap-1.5 pl-1.5 border-l border-slate-200">
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-white text-slate-950 hover:bg-slate-200 whitespace-nowrap transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-slate-900 text-white hover:bg-slate-800 whitespace-nowrap transition-colors shadow-xs"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>Dashboard</span>
@@ -258,24 +262,24 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/[0.05] transition-colors flex-shrink-0"
+                  className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors flex-shrink-0"
                   title="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 pl-1.5 border-l border-white/10">
+              <div className="flex items-center gap-1.5 pl-1.5 border-l border-slate-200">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] whitespace-nowrap transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-[12px] xl:text-[13px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap transition-colors"
                 >
-                  <LogIn className="w-3.5 h-3.5 flex-shrink-0" />
+                  <LogIn className="w-3.5 h-3.5 flex-shrink-0 text-slate-500" />
                   <span>Sign In</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-1 px-3 xl:px-3.5 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-white text-slate-950 hover:bg-slate-200 whitespace-nowrap transition-colors"
+                  className="inline-flex items-center gap-1 px-3 xl:px-3.5 py-2 rounded-lg text-[12px] xl:text-[13px] font-semibold bg-slate-900 text-white hover:bg-slate-800 whitespace-nowrap transition-colors shadow-xs"
                 >
                   <UserPlus className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>Sign Up</span>
@@ -288,7 +292,7 @@ export function Navbar() {
           <div className="flex md:hidden items-center gap-2 flex-shrink-0">
             <Link
               href="/report-incident"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white whitespace-nowrap"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Report</span>
@@ -296,7 +300,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-300 hover:text-white bg-white/[0.05] border border-white/10"
+              className="p-2 rounded-lg text-slate-700 hover:text-slate-900 bg-slate-100 border border-slate-200"
               aria-label="Toggle Menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -307,7 +311,7 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#080c18] border-t border-white/10 px-4 py-5 space-y-4">
+        <div className="md:hidden bg-white border-t border-slate-200 px-4 py-5 space-y-4 shadow-lg">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {NAV_LINKS.map((link) => {
               const Icon = link.icon;
@@ -317,25 +321,26 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium ${isActive
-                      ? 'bg-white/10 text-white font-semibold'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-white'
-                    }`}
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium ${
+                    isActive
+                      ? 'bg-slate-100 text-slate-900 font-semibold'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-rose-400' : 'text-slate-500'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-red-600' : 'text-slate-500'}`} />
                   <span>{link.label}</span>
                 </Link>
               );
             })}
           </div>
 
-          <div className="pt-3 border-t border-white/10">
+          <div className="pt-3 border-t border-slate-200">
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-white text-slate-950 text-sm font-semibold"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold"
                 >
                   <LayoutDashboard className="w-4 h-4" />
                   <span>Dashboard ({activeRole.label})</span>
@@ -346,7 +351,7 @@ export function Navbar() {
                     logout();
                     setMobileMenuOpen(false);
                   }}
-                  className="px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm font-medium text-slate-300"
+                  className="px-4 py-2.5 rounded-lg bg-slate-100 border border-slate-200 text-sm font-medium text-slate-700"
                 >
                   Logout
                 </button>
@@ -356,7 +361,7 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm font-medium text-white"
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-slate-100 border border-slate-200 text-sm font-medium text-slate-800"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Sign In</span>
@@ -364,7 +369,7 @@ export function Navbar() {
                 <Link
                   href="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-white text-slate-950 text-sm font-semibold"
+                  className="flex items-center justify-center gap-1.5 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Sign Up</span>

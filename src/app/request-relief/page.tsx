@@ -9,7 +9,6 @@ import {
   User,
   Users,
   AlertTriangle,
-  Send,
   CheckCircle2,
   ArrowRight,
   RefreshCw,
@@ -22,7 +21,7 @@ import {
   LifeBuoy,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
-import { EmergencyRequest, RequestCategory, UrgencyLevel, SeverityLevel } from '@/lib/types';
+import { RequestCategory, UrgencyLevel, SeverityLevel } from '@/lib/types';
 
 const DISTRICT_COORDINATES: Record<string, [number, number]> = {
   Sylhet: [24.8949, 91.8687],
@@ -86,7 +85,6 @@ export default function RequestReliefPage() {
     try {
       const severityVal: SeverityLevel = urgency === 'CRITICAL' ? 'CRITICAL' : urgency === 'HIGH' ? 'HIGH' : 'MEDIUM';
 
-      // 1. Instantly register in reactive ReliefGrid client store
       const newReq = createEmergencyRequest({
         requesterName: requesterName.trim(),
         requesterPhone: requesterPhone.trim(),
@@ -107,7 +105,6 @@ export default function RequestReliefPage() {
         details: details.trim(),
       });
 
-      // 2. Persist to Express backend MongoDB (tries /api/relief-requests then /api/requests)
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
         await fetch(`${apiUrl}/relief-requests`, {
@@ -151,33 +148,33 @@ export default function RequestReliefPage() {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 bg-slate-950 text-slate-100">
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 bg-slate-50 text-slate-900">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Header Breadcrumb & Title */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <Link href="/" className="hover:text-white transition-colors">
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <Link href="/" className="hover:text-slate-900 transition-colors">
               Home
             </Link>
             <span>/</span>
-            <span className="text-amber-400 font-semibold font-mono">Emergency Relief Request</span>
+            <span className="text-amber-700 font-semibold font-mono">Emergency Relief Request</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-600"></span>
                 </span>
-                <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-400">
+                <span className="text-xs uppercase font-mono font-bold tracking-wider text-amber-700">
                   National Relief Allocation &amp; SOS Dispatch
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
                 Request Emergency Relief Aid
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
                 Submit SOS requests for food, clean water, medical aid, or rescue flotillas. All requests
                 are prioritized by automated humanitarian triage algorithms.
               </p>
@@ -186,7 +183,7 @@ export default function RequestReliefPage() {
             <div className="flex items-center gap-2 flex-shrink-0">
               <a
                 href="tel:1090"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition-colors font-mono"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-colors font-mono"
               >
                 <PhoneCall className="w-3.5 h-3.5" />
                 <span>Disaster Helpline: 1090</span>
@@ -197,47 +194,47 @@ export default function RequestReliefPage() {
 
         {/* Success Feedback Card */}
         {submittedRequest ? (
-          <div className="p-6 sm:p-8 rounded-2xl bg-slate-900 border border-emerald-500/40 shadow-2xl space-y-6 animate-fadeIn">
+          <div className="p-6 sm:p-8 rounded-2xl bg-white border border-emerald-200 shadow-md space-y-6 animate-fadeIn">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center flex-shrink-0 text-emerald-400">
+              <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0 text-emerald-600">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div className="space-y-1 flex-1">
-                <span className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                <span className="text-xs font-mono font-bold text-emerald-700 uppercase tracking-wider">
                   Emergency Request Registered
                 </span>
-                <h2 className="text-xl font-bold text-white tracking-tight">
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                   Relief Aid Ticket #{submittedRequest.id}
                 </h2>
-                <p className="text-xs text-slate-300">
-                  Requester: <span className="font-semibold text-white">{submittedRequest.requester}</span> •
-                  Location: <span className="text-emerald-300 font-medium">{submittedRequest.district} District</span>
+                <p className="text-xs text-slate-600">
+                  Requester: <span className="font-semibold text-slate-900">{submittedRequest.requester}</span> •
+                  Location: <span className="text-emerald-700 font-medium">{submittedRequest.district} District</span>
                 </p>
-                <p className="text-xs text-slate-400 pt-2 leading-relaxed">
+                <p className="text-xs text-slate-600 pt-2 leading-relaxed">
                   Your SOS request has entered the regional allocation triage queue. Warehouse dispatchers and
                   volunteer rescue flotillas in {submittedRequest.district} are reviewing your supplies demand.
                 </p>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-800 flex flex-wrap gap-3">
+            <div className="pt-4 border-t border-slate-200 flex flex-wrap gap-3">
               <Link
                 href="/map"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-950/40 transition-all hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all hover:scale-[1.02]"
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>View Incident &amp; Aid Map</span>
               </Link>
               <button
                 onClick={resetForm}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Submit Another Request</span>
               </button>
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition-colors ml-auto"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors ml-auto"
               >
                 <span>Return to Home</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -246,10 +243,10 @@ export default function RequestReliefPage() {
           </div>
         ) : (
           /* Main Relief Request Form */
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl backdrop-blur-md space-y-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
             {errorMsg && (
-              <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-500/50 text-red-200 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
+              <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -257,8 +254,8 @@ export default function RequestReliefPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Category Picker Cards */}
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-2 uppercase font-mono tracking-wider">
-                  Select Primary Aid Needed <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-slate-800 mb-2 uppercase font-mono tracking-wider">
+                  Select Primary Aid Needed <span className="text-red-600">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {AID_CATEGORIES.map((cat) => {
@@ -272,18 +269,18 @@ export default function RequestReliefPage() {
                         onClick={() => setCategory(cat.id)}
                         className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
                           isSelected
-                            ? 'bg-amber-950/40 border-amber-500/60 ring-1 ring-amber-500/60 shadow-lg shadow-amber-950/30'
-                            : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 hover:bg-slate-950'
+                            ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-500 shadow-sm'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-white'
                         }`}
                       >
                         <div>
                           <div className="flex items-center gap-2 mb-1.5">
-                            <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-400'}`}>
+                            <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-amber-600 text-white' : 'bg-white border border-slate-200 text-amber-600'}`}>
                               <Icon className="w-4 h-4" />
                             </div>
-                            <span className="text-xs font-bold text-white">{cat.label}</span>
+                            <span className="text-xs font-bold text-slate-900">{cat.label}</span>
                           </div>
-                          <p className="text-[11px] text-slate-400 leading-snug">{cat.desc}</p>
+                          <p className="text-[11px] text-slate-600 leading-snug">{cat.desc}</p>
                         </div>
                       </button>
                     );
@@ -294,11 +291,11 @@ export default function RequestReliefPage() {
               {/* Requester Info & Urgency */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5 uppercase font-mono tracking-wider">
-                    Requester Name <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1.5 uppercase font-mono tracking-wider">
+                    Requester Name <span className="text-red-600">*</span>
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <User className="w-4 h-4" />
                     </div>
                     <input
@@ -307,17 +304,17 @@ export default function RequestReliefPage() {
                       value={requesterName}
                       onChange={(e) => setRequesterName(e.target.value)}
                       placeholder="e.g. Abul Kashem / Community Rep"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5 uppercase font-mono tracking-wider">
-                    Emergency Phone (+880) <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1.5 uppercase font-mono tracking-wider">
+                    Emergency Phone (+880) <span className="text-red-600">*</span>
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <Phone className="w-4 h-4" />
                     </div>
                     <input
@@ -326,19 +323,19 @@ export default function RequestReliefPage() {
                       value={requesterPhone}
                       onChange={(e) => setReporterPhone(e.target.value)}
                       placeholder="+8801712345678"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-mono focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5 uppercase font-mono tracking-wider">
-                    Urgency Tier <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1.5 uppercase font-mono tracking-wider">
+                    Urgency Tier <span className="text-red-600">*</span>
                   </label>
                   <select
                     value={urgency}
                     onChange={(e) => setUrgency(e.target.value as UrgencyLevel)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                   >
                     <option value="CRITICAL">CRITICAL (Immediate Life &amp; Starvation Threat)</option>
                     <option value="HIGH">HIGH (Supplies Expiring within 12 Hours)</option>
@@ -351,13 +348,13 @@ export default function RequestReliefPage() {
               {/* District & Location */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5 uppercase font-mono tracking-wider">
-                    District <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1.5 uppercase font-mono tracking-wider">
+                    District <span className="text-red-600">*</span>
                   </label>
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                   >
                     {Object.keys(DISTRICT_COORDINATES).map((d) => (
                       <option key={d} value={d}>
@@ -368,11 +365,11 @@ export default function RequestReliefPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5 uppercase font-mono tracking-wider">
-                    Upazila / Village / Landmark <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1.5 uppercase font-mono tracking-wider">
+                    Upazila / Village / Landmark <span className="text-red-600">*</span>
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <MapPin className="w-4 h-4" />
                     </div>
                     <input
@@ -381,7 +378,7 @@ export default function RequestReliefPage() {
                       value={upazila}
                       onChange={(e) => setUpazila(e.target.value)}
                       placeholder="e.g. Gowainghat Upazila, Rustampur Village"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                     />
                   </div>
                 </div>
@@ -390,11 +387,11 @@ export default function RequestReliefPage() {
               {/* People Count Breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
-                    Total People Cut Off / In Need <span className="text-red-500">*</span>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Total People Cut Off / In Need <span className="text-red-600">*</span>
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                       <Users className="w-4 h-4" />
                     </div>
                     <input
@@ -403,13 +400,13 @@ export default function RequestReliefPage() {
                       required
                       value={affectedPeopleCount}
                       onChange={(e) => setAffectedPeopleCount(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-mono focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Infants / Children (under 5)
                   </label>
                   <input
@@ -417,12 +414,12 @@ export default function RequestReliefPage() {
                     min="0"
                     value={infantsCount}
                     onChange={(e) => setInfantsCount(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-mono focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
                     Elderly / Sick / Disabled
                   </label>
                   <input
@@ -430,15 +427,15 @@ export default function RequestReliefPage() {
                     min="0"
                     value={elderlyCount}
                     onChange={(e) => setElderlyCount(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-mono focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                   />
                 </div>
               </div>
 
               {/* Detailed Description */}
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1.5 uppercase font-mono tracking-wider">
-                  Urgent Situation Details &amp; Logistics Access <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-slate-800 mb-1.5 uppercase font-mono tracking-wider">
+                  Urgent Situation Details &amp; Logistics Access <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   rows={4}
@@ -446,7 +443,7 @@ export default function RequestReliefPage() {
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="State the exact situation: can boats reach the area? Is drinking water contaminated? Are people stranded on an embankment or school roof? Any urgent medical conditions?"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 leading-relaxed font-sans"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 leading-relaxed font-sans"
                 />
               </div>
 
@@ -454,7 +451,7 @@ export default function RequestReliefPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider font-mono bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-950/60 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider font-mono bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

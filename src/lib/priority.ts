@@ -251,31 +251,31 @@ export function getPriorityBadgeColor(scoreOrLevel: number | SeverityLevel): {
   switch (level) {
     case 'CRITICAL':
       return {
-        bg: 'bg-red-500/15',
-        text: 'text-red-700 dark:text-red-400',
-        border: 'border-red-500/30',
+        bg: 'bg-red-50',
+        text: 'text-red-700',
+        border: 'border-red-200',
         label: 'CRITICAL',
       };
     case 'HIGH':
       return {
-        bg: 'bg-orange-500/15',
-        text: 'text-orange-700 dark:text-orange-400',
-        border: 'border-orange-500/30',
+        bg: 'bg-orange-50',
+        text: 'text-orange-700',
+        border: 'border-orange-200',
         label: 'HIGH',
       };
     case 'MEDIUM':
       return {
-        bg: 'bg-amber-500/15',
-        text: 'text-amber-700 dark:text-amber-400',
-        border: 'border-amber-500/30',
+        bg: 'bg-amber-50',
+        text: 'text-amber-700',
+        border: 'border-amber-200',
         label: 'MEDIUM',
       };
     case 'LOW':
     default:
       return {
-        bg: 'bg-emerald-500/15',
-        text: 'text-emerald-700 dark:text-emerald-400',
-        border: 'border-emerald-500/30',
+        bg: 'bg-emerald-50',
+        text: 'text-emerald-700',
+        border: 'border-emerald-200',
         label: 'LOW',
       };
   }

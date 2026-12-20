@@ -154,22 +154,22 @@ export default function IncidentsListPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-            <span className="text-xs font-mono uppercase font-bold text-red-400 tracking-wider">
+            <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
+            <span className="text-xs font-mono uppercase font-bold text-red-700 tracking-wider">
               Disaster Response Triage
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Active Incidents Register
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Real-time disaster reports with multi-factor priority scoring and operational dispatch tracking.
           </p>
         </div>
 
         <Link
           href="/incidents/create"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all hover:scale-[1.02] flex-shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-all hover:scale-[1.02] flex-shrink-0"
         >
           <Plus className="w-4 h-4" />
           Report New Incident
@@ -178,26 +178,26 @@ export default function IncidentsListPage() {
 
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div className="text-[10px] uppercase font-mono text-slate-400">Total Tracked</div>
-          <div className="text-2xl font-bold text-white font-mono mt-0.5">{statsSummary.total}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-slate-500">Total Tracked</div>
+          <div className="text-2xl font-bold text-slate-900 font-mono mt-0.5">{statsSummary.total}</div>
         </div>
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-red-500/30">
-          <div className="text-[10px] uppercase font-mono text-red-400 font-semibold">Critical Severity</div>
-          <div className="text-2xl font-bold text-red-400 font-mono mt-0.5">{statsSummary.critical}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-red-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-red-700 font-semibold">Critical Severity</div>
+          <div className="text-2xl font-bold text-red-600 font-mono mt-0.5">{statsSummary.critical}</div>
         </div>
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-blue-500/30">
-          <div className="text-[10px] uppercase font-mono text-blue-400 font-semibold">Responding Now</div>
-          <div className="text-2xl font-bold text-blue-400 font-mono mt-0.5">{statsSummary.responding}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-blue-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-blue-700 font-semibold">Responding Now</div>
+          <div className="text-2xl font-bold text-blue-600 font-mono mt-0.5">{statsSummary.responding}</div>
         </div>
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
-          <div className="text-[10px] uppercase font-mono text-emerald-400 font-semibold">Resolved</div>
-          <div className="text-2xl font-bold text-emerald-400 font-mono mt-0.5">{statsSummary.resolved}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-emerald-700 font-semibold">Resolved</div>
+          <div className="text-2xl font-bold text-emerald-600 font-mono mt-0.5">{statsSummary.resolved}</div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           {/* Search Input */}
           <div className="md:col-span-2 relative">
@@ -210,7 +210,7 @@ export default function IncidentsListPage() {
                 setCurrentPage(1);
               }}
               placeholder="Search by incident title, district, upazila, reporter..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
+              className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500"
             />
           </div>
 
@@ -222,7 +222,7 @@ export default function IncidentsListPage() {
                 setSelectedType(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-red-500"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
             >
               {DISASTER_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -240,7 +240,7 @@ export default function IncidentsListPage() {
                 setSelectedSeverity(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-red-500"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
             >
               {SEVERITIES.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -251,18 +251,18 @@ export default function IncidentsListPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
           <div className="flex items-center gap-3">
             {/* Status Filter */}
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 text-[11px]">Status:</span>
+              <span className="text-slate-600 text-[11px]">Status:</span>
               <select
                 value={selectedStatus}
                 onChange={(e) => {
                   setSelectedStatus(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-red-500"
               >
                 {STATUSES.map((st) => (
                   <option key={st.value} value={st.value}>
@@ -275,11 +275,11 @@ export default function IncidentsListPage() {
             {/* Sorting */}
             <div className="flex items-center gap-1.5">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-slate-400 text-[11px]">Sort By:</span>
+              <span className="text-slate-600 text-[11px]">Sort By:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none font-medium"
+                className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none font-medium"
               >
                 <option value="priority_desc">Priority (Highest First)</option>
                 <option value="priority_asc">Priority (Lowest First)</option>
@@ -289,8 +289,8 @@ export default function IncidentsListPage() {
             </div>
           </div>
 
-          <div className="text-slate-400 font-mono text-[11px]">
-            Showing <strong className="text-white">{filteredIncidents.length}</strong> matching incidents
+          <div className="text-slate-600 font-mono text-[11px]">
+            Showing <strong className="text-slate-900">{filteredIncidents.length}</strong> matching incidents
           </div>
         </div>
       </div>
@@ -298,10 +298,10 @@ export default function IncidentsListPage() {
       {/* Incidents List Cards */}
       <div className="space-y-3">
         {currentIncidents.length === 0 ? (
-          <div className="text-center py-12 bg-slate-900/40 rounded-2xl border border-slate-800 p-8 space-y-3">
-            <AlertTriangle className="w-8 h-8 text-slate-500 mx-auto" />
-            <h3 className="text-sm font-bold text-white">No Matching Disasters Found</h3>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-3">
+            <AlertTriangle className="w-8 h-8 text-slate-400 mx-auto" />
+            <h3 className="text-sm font-bold text-slate-900">No Matching Disasters Found</h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
               Try adjusting your search criteria, clearing severity filters, or check all disaster types.
             </p>
           </div>
@@ -313,13 +313,13 @@ export default function IncidentsListPage() {
             return (
               <div
                 key={inc.id}
-                className="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition-all shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 group"
               >
                 {/* Left info */}
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700">
-                      <Icon className="w-3.5 h-3.5 text-red-400" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                      <Icon className="w-3.5 h-3.5 text-red-600" />
                       {inc.type.replace(/_/g, ' ')}
                     </span>
 
@@ -329,7 +329,7 @@ export default function IncidentsListPage() {
                       Prio {inc.priorityScore} • {badge.label}
                     </span>
 
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-950 text-slate-300 border border-slate-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                       {inc.status}
                     </span>
                   </div>
@@ -337,24 +337,24 @@ export default function IncidentsListPage() {
                   <div>
                     <Link
                       href={`/incidents/${inc.id}`}
-                      className="text-base font-bold text-white group-hover:text-red-400 transition-colors line-clamp-1"
+                      className="text-base font-bold text-slate-900 group-hover:text-red-700 transition-colors line-clamp-1"
                     >
                       {inc.title}
                     </Link>
-                    <p className="text-xs text-slate-300 line-clamp-1 mt-0.5 leading-relaxed">
+                    <p className="text-xs text-slate-600 line-clamp-1 mt-0.5 leading-relaxed">
                       {inc.description}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-red-400" />
+                      <MapPin className="w-3.5 h-3.5 text-red-600" />
                       {inc.location.upazila}, {inc.location.district}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-amber-400" />
-                      <strong className="text-white font-mono">{formatNumber(inc.affectedPeopleCount)}</strong> Affected
+                      <Users className="w-3.5 h-3.5 text-amber-600" />
+                      <strong className="text-slate-900 font-mono">{formatNumber(inc.affectedPeopleCount)}</strong> Affected
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
@@ -365,19 +365,19 @@ export default function IncidentsListPage() {
                 </div>
 
                 {/* Right Action */}
-                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-slate-800 flex-shrink-0">
+                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-slate-200 flex-shrink-0">
                   <div className="text-right hidden sm:block">
-                    <div className="text-[10px] uppercase font-mono text-slate-400">Assigned Teams</div>
-                    <div className="text-xs font-bold text-white font-mono">
+                    <div className="text-[10px] uppercase font-mono text-slate-500">Assigned Teams</div>
+                    <div className="text-xs font-bold text-slate-900 font-mono">
                       {inc.assignedTeamIds.length > 0 ? `${inc.assignedTeamIds.length} Flotillas` : 'Unassigned'}
                     </div>
                   </div>
 
                   <Link
                     href={`/incidents/${inc.id}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-all hover:scale-[1.02]"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-xs transition-all hover:scale-[1.02]"
                   >
-                    <Eye className="w-3.5 h-3.5 text-red-400" />
+                    <Eye className="w-3.5 h-3.5 text-red-600" />
                     Inspect Details
                   </Link>
                 </div>
@@ -389,27 +389,27 @@ export default function IncidentsListPage() {
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-slate-800 text-xs text-slate-400">
+        <div className="flex items-center justify-between pt-4 border-t border-slate-200 text-xs text-slate-600">
           <div>
-            Page <strong className="text-white">{currentPage}</strong> of{' '}
-            <strong className="text-white">{totalPages}</strong>
+            Page <strong className="text-slate-900">{currentPage}</strong> of{' '}
+            <strong className="text-slate-900">{totalPages}</strong>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="font-mono text-white px-2">
+            <span className="font-mono text-slate-900 px-2">
               {currentPage} / {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

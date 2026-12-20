@@ -141,9 +141,9 @@ export default function VolunteersPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="p-3.5 rounded-2xl bg-emerald-950 border border-emerald-500/50 text-emerald-200 text-xs font-mono flex items-center justify-between shadow-xl">
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono flex items-center justify-between shadow-sm">
           <span>{toastMessage}</span>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setToastMessage(null)} className="text-emerald-700 hover:text-emerald-950">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -153,53 +153,53 @@ export default function VolunteersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <HeartHandshake className="w-4 h-4 text-emerald-400" />
-            <span className="text-xs font-mono uppercase font-bold text-emerald-400 tracking-wider">
+            <HeartHandshake className="w-4 h-4 text-emerald-600" />
+            <span className="text-xs font-mono uppercase font-bold text-emerald-700 tracking-wider">
               Frontline Mobilization Roster
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Disaster Volunteer Personnel & Duty Board
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             100 registered emergency responders categorized by skill, blood group, and operational readiness.
           </p>
         </div>
 
         <Link
           href="/teams"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex-shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-xs transition-all flex-shrink-0"
         >
-          <Users className="w-4 h-4 text-cyan-400" />
+          <Users className="w-4 h-4 text-cyan-600" />
           Field Flotillas & Teams
         </Link>
       </div>
 
       {/* KPI Status Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div className="text-[10px] uppercase font-mono text-slate-400">Total Volunteers</div>
-          <div className="text-2xl font-bold text-white font-mono mt-0.5">{metrics.total}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-slate-500">Total Volunteers</div>
+          <div className="text-2xl font-bold text-slate-900 font-mono mt-0.5">{metrics.total}</div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
-          <div className="text-[10px] uppercase font-mono text-emerald-400 font-semibold">Ready for Dispatch</div>
-          <div className="text-2xl font-bold text-emerald-400 font-mono mt-0.5">{metrics.available}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-emerald-700 font-semibold">Ready for Dispatch</div>
+          <div className="text-2xl font-bold text-emerald-600 font-mono mt-0.5">{metrics.available}</div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-purple-500/30">
-          <div className="text-[10px] uppercase font-mono text-purple-400 font-semibold">Active On Duty</div>
-          <div className="text-2xl font-bold text-purple-400 font-mono mt-0.5">{metrics.onDuty}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-purple-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-purple-700 font-semibold">Active On Duty</div>
+          <div className="text-2xl font-bold text-purple-600 font-mono mt-0.5">{metrics.onDuty}</div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div className="text-[10px] uppercase font-mono text-slate-400">Off Duty / Rest</div>
-          <div className="text-2xl font-bold text-slate-400 font-mono mt-0.5">{metrics.offDuty}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+          <div className="text-[10px] uppercase font-mono text-slate-500">Off Duty / Rest</div>
+          <div className="text-2xl font-bold text-slate-600 font-mono mt-0.5">{metrics.offDuty}</div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -208,7 +208,7 @@ export default function VolunteersPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by volunteer name, skill, phone number, blood group..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
           </div>
 
@@ -216,7 +216,7 @@ export default function VolunteersPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
             >
               <option value="ALL">All Deployment Statuses</option>
               <option value="AVAILABLE">AVAILABLE (Standby for dispatch)</option>
@@ -229,7 +229,7 @@ export default function VolunteersPage() {
             <select
               value={selectedSkill}
               onChange={(e) => setSelectedSkill(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
             >
               <option value="ALL">All Specialized Skills</option>
               {allSkills.map((sk) => (
@@ -241,13 +241,13 @@ export default function VolunteersPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-slate-400 text-[11px]">Base District:</span>
+            <span className="text-slate-600 text-[11px]">Base District:</span>
             <select
               value={selectedDistrict}
               onChange={(e) => setSelectedDistrict(e.target.value)}
-              className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+              className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
             >
               <option value="ALL">All 11 Hotspot Districts</option>
               {['Sunamganj', 'Sylhet', 'Feni', 'Noakhali', 'Kurigram', 'Satkhira', 'Khulna', 'Bhola', 'Cox\'s Bazar', 'Sirajganj', 'Netrokona'].map((d) => (
@@ -258,8 +258,8 @@ export default function VolunteersPage() {
             </select>
           </div>
 
-          <div className="text-slate-400 font-mono text-[11px]">
-            Showing <strong className="text-white">{filteredVolunteers.length}</strong> volunteers
+          <div className="text-slate-600 font-mono text-[11px]">
+            Showing <strong className="text-slate-900">{filteredVolunteers.length}</strong> volunteers
           </div>
         </div>
       </div>
@@ -273,15 +273,15 @@ export default function VolunteersPage() {
           return (
             <div
               key={vol.id}
-              className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between shadow-md group"
+              className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all flex flex-col justify-between shadow-sm group"
             >
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-950 text-red-400 border border-red-800">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-50 text-red-700 border border-red-200">
                       Blood: {vol.bloodGroup}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400">
+                    <span className="text-[10px] font-mono text-slate-500">
                       {vol.upazila}, {vol.district}
                     </span>
                   </div>
@@ -289,21 +289,21 @@ export default function VolunteersPage() {
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                       isDuty
-                        ? 'bg-purple-950 text-purple-400 border border-purple-800'
+                        ? 'bg-purple-50 text-purple-700 border border-purple-200'
                         : isAvail
-                        ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                        : 'bg-slate-950 text-slate-400 border border-slate-800'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-slate-100 text-slate-600 border border-slate-200'
                     }`}
                   >
                     {vol.status.replace(/_/g, ' ')}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-white text-sm group-hover:text-emerald-400 transition-colors">
+                <h3 className="font-bold text-slate-900 text-sm group-hover:text-emerald-700 transition-colors">
                   {vol.name}
                 </h3>
 
-                <div className="text-xs text-slate-400 font-mono mt-0.5 flex items-center gap-1">
+                <div className="text-xs text-slate-500 font-mono mt-0.5 flex items-center gap-1">
                   <PhoneCall className="w-3 h-3 text-slate-400" />
                   <span>{vol.phone}</span>
                 </div>
@@ -313,7 +313,7 @@ export default function VolunteersPage() {
                   {vol.skills.map((sk) => (
                     <span
                       key={sk}
-                      className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-950 text-slate-300 border border-slate-800"
+                      className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 text-slate-700 border border-slate-200"
                     >
                       {sk}
                     </span>
@@ -322,8 +322,8 @@ export default function VolunteersPage() {
               </div>
 
               {/* Action Button */}
-              <div className="pt-3 mt-3 border-t border-slate-800/80 flex items-center justify-between">
-                <span className="text-[10px] font-mono text-slate-400">
+              <div className="pt-3 mt-3 border-t border-slate-200 flex items-center justify-between">
+                <span className="text-[10px] font-mono text-slate-500">
                   {vol.teamId ? `Team: ${vol.teamId}` : 'Independent Unit'}
                 </span>
 
@@ -332,7 +332,7 @@ export default function VolunteersPage() {
                     setAssigningVolunteer(vol);
                     if (openTasks.length > 0) setTargetTaskId(openTasks[0].id);
                   }}
-                  className="px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-500/40 transition-colors"
+                  className="px-3 py-1 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors"
                 >
                   Assign Task
                 </button>
@@ -343,7 +343,7 @@ export default function VolunteersPage() {
       </div>
 
       {filteredVolunteers.length > 30 && (
-        <div className="text-center py-4 text-xs text-slate-400 font-mono">
+        <div className="text-center py-4 text-xs text-slate-500 font-mono">
           Showing 30 of {filteredVolunteers.length} volunteers. Refine search or filter by skill.
         </div>
       )}
@@ -351,15 +351,15 @@ export default function VolunteersPage() {
       {/* =====================================================================
           FIELD REPORTS & FRONTLINE PHOTO NOTES
       ===================================================================== */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <Camera className="w-4 h-4 text-purple-400" />
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+            <Camera className="w-4 h-4 text-purple-600" />
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
               Frontline Volunteer Field Reports & Visual Intel
             </h3>
           </div>
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-slate-500 font-mono">
             Ground Truth Intelligence
           </span>
         </div>
@@ -368,7 +368,7 @@ export default function VolunteersPage() {
           {SAMPLE_FIELD_REPORTS.map((rep) => (
             <div
               key={rep.id}
-              className="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex flex-col justify-between"
+              className="rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex flex-col justify-between"
             >
               <div className="relative h-44 w-full">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -377,27 +377,27 @@ export default function VolunteersPage() {
                   alt={rep.author}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-black/70 text-white backdrop-blur-sm">
+                <div className="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-900/80 text-white backdrop-blur-sm">
                   {rep.type.replace(/_/g, ' ')}
                 </div>
               </div>
 
               <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
-                    <span className="font-bold text-white">{rep.author}</span>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                    <span className="font-bold text-slate-900">{rep.author}</span>
                     <span>{rep.time}</span>
                   </div>
-                  <div className="text-[10px] text-red-400 font-mono flex items-center gap-1 mt-0.5">
+                  <div className="text-[10px] text-red-600 font-mono flex items-center gap-1 mt-0.5">
                     <MapPin className="w-3 h-3" />
                     {rep.location}
                   </div>
-                  <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                  <p className="text-xs text-slate-700 mt-2 leading-relaxed">
                     &quot;{rep.text}&quot;
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-slate-800/80 text-[10px] text-slate-400 font-mono">
+                <div className="pt-3 border-t border-slate-200 text-[10px] text-slate-500 font-mono">
                   Role: {rep.role}
                 </div>
               </div>
@@ -410,45 +410,45 @@ export default function VolunteersPage() {
           TASK ASSIGNMENT MODAL
       ===================================================================== */}
       {assigningVolunteer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-4 animate-scaleUp">
-            <div className="flex items-start justify-between pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-4 animate-scaleUp">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200">
               <div>
-                <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">
+                <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider">
                   Field Task Assignment
                 </span>
-                <h3 className="text-lg font-bold text-white tracking-tight">
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                   Deploy {assigningVolunteer.name}
                 </h3>
               </div>
               <button
                 onClick={() => setAssigningVolunteer(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">Volunteer Skills:</span>
-                <span className="text-white font-mono">{assigningVolunteer.skills.slice(0, 2).join(', ')}</span>
+                <span className="text-slate-500">Volunteer Skills:</span>
+                <span className="text-slate-900 font-mono">{assigningVolunteer.skills.slice(0, 2).join(', ')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Current Status:</span>
-                <span className="text-emerald-400 font-mono">{assigningVolunteer.status}</span>
+                <span className="text-slate-500">Current Status:</span>
+                <span className="text-emerald-700 font-mono">{assigningVolunteer.status}</span>
               </div>
             </div>
 
             <form onSubmit={handleAssignTaskSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Select Open Task *
                 </label>
                 <select
                   value={targetTaskId}
                   onChange={(e) => setTargetTaskId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
                 >
                   {openTasks.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -462,13 +462,13 @@ export default function VolunteersPage() {
                 <button
                   type="button"
                   onClick={() => setAssigningVolunteer(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/60 transition-all"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all"
                 >
                   Confirm & Dispatch Volunteer
                 </button>

@@ -5,16 +5,7 @@ import Link from 'next/link';
 import {
   Shield,
   PhoneCall,
-  MapPin,
-  HeartHandshake,
-  Building2,
   Users,
-  Box,
-  PieChart,
-  LifeBuoy,
-  AlertTriangle,
-  Radio,
-  ExternalLink,
   ChevronRight,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
@@ -65,27 +56,27 @@ export function Footer() {
   ];
 
   return (
-    <footer className="w-full border-t border-slate-800 bg-slate-950 text-slate-300">
+    <footer className="w-full border-t border-slate-200 bg-white text-slate-600">
       {/* Emergency Hotlines Strip */}
-      <div className="border-b border-slate-800/80 bg-slate-900/60 px-4 py-6">
+      <div className="border-b border-slate-200 bg-slate-50 px-4 py-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400">
+              <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
                 <PhoneCall className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white tracking-tight">
-                  24/7 Bangladesh Disaster & Emergency Response Hotlines
+                <h4 className="text-sm font-bold text-slate-900 tracking-tight">
+                  24/7 Bangladesh Disaster &amp; Emergency Response Hotlines
                 </h4>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600">
                   Immediate emergency assistance, water rescue dispatch, and flood warning hotlines
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-3 py-1.5 rounded-full w-fit">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              ALL HOTLINES MONITORED & ACTIVE
+            <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full w-fit">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+              ALL HOTLINES MONITORED &amp; ACTIVE
             </div>
           </div>
 
@@ -94,19 +85,19 @@ export function Footer() {
               <a
                 key={line.number}
                 href={`tel:${line.number.replace(/\s+/g, '')}`}
-                className={`p-3 rounded-xl border transition-all flex flex-col justify-between group ${
+                className={`p-3 rounded-xl border transition-all flex flex-col justify-between group shadow-2xs ${
                   line.primary
-                    ? 'bg-red-950/30 border-red-800/60 hover:bg-red-900/40 hover:border-red-600'
-                    : 'bg-slate-900/40 border-slate-800 hover:bg-slate-800/60 hover:border-slate-700'
+                    ? 'bg-red-50/70 border-red-200 hover:bg-red-50 hover:border-red-300'
+                    : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
                 }`}
               >
                 <div>
-                  <div className="text-[11px] text-slate-400 font-medium truncate">{line.name}</div>
-                  <div className="text-lg font-bold font-mono text-white group-hover:text-red-400 transition-colors">
+                  <div className="text-[11px] text-slate-600 font-medium truncate">{line.name}</div>
+                  <div className="text-lg font-bold font-mono text-slate-900 group-hover:text-red-600 transition-colors">
                     {line.number}
                   </div>
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 line-clamp-1">{line.desc}</div>
+                <div className="text-[10px] text-slate-500 mt-1 line-clamp-1">{line.desc}</div>
               </a>
             ))}
           </div>
@@ -119,18 +110,18 @@ export function Footer() {
           {/* Mission & Brand */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-600 flex items-center justify-center text-white shadow-lg border border-red-500/30">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-white shadow-sm">
                 <Shield className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-xl font-bold text-white tracking-tight">
-                  Relief<span className="text-red-500">Grid</span>
+                <span className="text-xl font-bold text-slate-900 tracking-tight">
+                  Relief<span className="text-red-600">Grid</span>
                 </span>
-                <span className="ml-2 text-xs text-red-400 font-mono font-semibold">BANGLADESH</span>
+                <span className="ml-2 text-xs text-red-600 font-mono font-semibold">BANGLADESH</span>
               </div>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed max-w-md">
+            <p className="text-xs text-slate-600 leading-relaxed max-w-md">
               ReliefGrid is Bangladesh&apos;s unified open crisis management and relief coordination
               infrastructure. Designed to withstand monsoon floods, tropical cyclones, and riverbank
               erosion, it connects affected citizens, volunteer rescue teams, humanitarian NGOs,
@@ -138,16 +129,16 @@ export function Footer() {
             </p>
 
             <div className="flex flex-wrap gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] bg-slate-900 text-slate-300 border border-slate-800 font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 Zero Over-Allocation
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] bg-slate-900 text-slate-300 border border-slate-800 font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                 Capacity Protected
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] bg-slate-900 text-slate-300 border border-slate-800 font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] bg-slate-100 text-slate-700 border border-slate-200 font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 Multi-Factor Priority
               </span>
             </div>
@@ -155,38 +146,38 @@ export function Footer() {
 
           {/* Quick Operations Links */}
           <div className="space-y-3">
-            <h5 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">
               Operations
             </h5>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/" className="hover:text-red-400 transition-colors flex items-center gap-1">
+                <Link href="/" className="hover:text-red-600 transition-colors flex items-center gap-1">
                   <ChevronRight className="w-3 h-3 text-slate-400" /> Home Overview
                 </Link>
               </li>
               <li>
-                <Link href="/map" className="hover:text-red-400 transition-colors flex items-center gap-1">
+                <Link href="/map" className="hover:text-red-600 transition-colors flex items-center gap-1">
                   <ChevronRight className="w-3 h-3 text-slate-400" /> Live Incident Map
                 </Link>
               </li>
               <li>
-                <Link href="/report-incident" className="hover:text-red-400 transition-colors flex items-center gap-1 text-red-400 font-semibold">
-                  <ChevronRight className="w-3 h-3 text-red-400" /> Report Disaster Incident
+                <Link href="/report-incident" className="hover:text-red-700 transition-colors flex items-center gap-1 text-red-600 font-semibold">
+                  <ChevronRight className="w-3 h-3 text-red-500" /> Report Disaster Incident
                 </Link>
               </li>
               <li>
-                <Link href="/request-relief" className="hover:text-red-400 transition-colors flex items-center gap-1">
+                <Link href="/request-relief" className="hover:text-red-600 transition-colors flex items-center gap-1">
                   <ChevronRight className="w-3 h-3 text-slate-400" /> Request Relief Aid
                 </Link>
               </li>
               <li>
-                <Link href="/shelters" className="hover:text-red-400 transition-colors flex items-center gap-1">
+                <Link href="/shelters" className="hover:text-red-600 transition-colors flex items-center gap-1">
                   <ChevronRight className="w-3 h-3 text-slate-400" /> Cyclone Shelters
                 </Link>
               </li>
               <li>
-                <Link href="/analytics" className="hover:text-red-400 transition-colors flex items-center gap-1">
-                  <ChevronRight className="w-3 h-3 text-slate-400" /> Analytics & Reports
+                <Link href="/analytics" className="hover:text-red-600 transition-colors flex items-center gap-1">
+                  <ChevronRight className="w-3 h-3 text-slate-400" /> Analytics &amp; Reports
                 </Link>
               </li>
             </ul>
@@ -194,10 +185,10 @@ export function Footer() {
 
           {/* Partner Organizations */}
           <div className="space-y-3">
-            <h5 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">
               Coordination Partners
             </h5>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                 <span>Bangladesh Red Crescent (BDRCS)</span>
@@ -208,7 +199,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span>Fire Service & Civil Defence (FSCD)</span>
+                <span>Fire Service &amp; Civil Defence (FSCD)</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
@@ -227,39 +218,39 @@ export function Footer() {
 
           {/* Priority Vulnerable Districts */}
           <div className="space-y-3">
-            <h5 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">
               Vulnerable Basins
             </h5>
             <div className="flex flex-wrap gap-1.5 text-[11px]">
-              {['Sunamganj (Haor)', 'Sylhet (Surma)', 'Feni (Muhuri)', 'Kurigram (Jamuna)', 'Satkhira (Coastal)', 'Bhola (Meghna)', 'Cox\'s Bazar (Hilly)', 'Noakhali (Coastal)'].map((zone) => (
+              {['Sunamganj (Haor)', 'Sylhet (Surma)', 'Feni (Muhuri)', 'Kurigram (Jamuna)', 'Satkhira (Coastal)', 'Bhola (Meghna)', "Cox's Bazar (Hilly)", 'Noakhali (Coastal)'].map((zone) => (
                 <span
                   key={zone}
-                  className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300"
+                  className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700"
                 >
                   {zone}
                 </span>
               ))}
             </div>
-            <p className="text-[11px] text-slate-400 pt-2">
-              Operational reference: Disaster Management Act 2012 & Standing Orders on Disaster (SOD).
+            <p className="text-[11px] text-slate-500 pt-2">
+              Operational reference: Disaster Management Act 2012 &amp; Standing Orders on Disaster (SOD).
             </p>
           </div>
         </div>
 
         {/* The 5 Roles Overview Section */}
-        <div className="mt-12 pt-8 border-t border-slate-800/80">
+        <div className="mt-12 pt-8 border-t border-slate-200">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div>
-              <h5 className="text-sm font-bold text-white tracking-tight flex items-center gap-2">
-                <Users className="w-4 h-4 text-red-400" />
+              <h5 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                <Users className="w-4 h-4 text-red-600" />
                 The 5 ReliefGrid Coordination Roles
               </h5>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600">
                 Each actor in the disaster lifecycle possesses tailored operational permissions and responsibilities.
               </p>
             </div>
-            <div className="text-xs text-slate-400">
-              Active role: <span className="font-bold text-white font-mono">{currentRole}</span>
+            <div className="text-xs text-slate-600">
+              Active role: <span className="font-bold text-slate-900 font-mono">{currentRole}</span>
             </div>
           </div>
 
@@ -271,17 +262,17 @@ export function Footer() {
                   key={item.role}
                   className={`p-3.5 rounded-xl border text-xs transition-all ${
                     isSelected
-                      ? 'bg-slate-800/90 border-red-500/60 shadow-md shadow-red-950/40 ring-1 ring-red-500/40'
-                      : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
+                      ? 'bg-red-50/60 border-red-300 shadow-sm ring-1 ring-red-200'
+                      : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-bold text-white text-xs">{item.title}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-400 border border-slate-700">
+                  <div className="flex items-center justify-between mb-1.5 gap-1">
+                    <span className="font-bold text-slate-900 text-xs">{item.title}</span>
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-white text-slate-600 border border-slate-200">
                       {item.badge}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed mb-3">
+                  <p className="text-[11px] text-slate-600 leading-relaxed mb-3">
                     {item.desc}
                   </p>
                   <button
@@ -289,7 +280,7 @@ export function Footer() {
                     className={`w-full py-1 px-2 rounded text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 ${
                       isSelected
                         ? 'bg-red-600 text-white cursor-default'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
                     }`}
                   >
                     {isSelected ? '✓ Active Role' : 'Switch Role'}
@@ -301,11 +292,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright and System Metadata */}
-        <div className="mt-12 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-12 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <span>© 2026 ReliefGrid Bangladesh. All rights reserved.</span>
             <span>•</span>
-            <span className="text-slate-400">Open Disaster Response Architecture</span>
+            <span className="text-slate-600">Open Disaster Response Architecture</span>
           </div>
 
           <div className="flex items-center gap-4 text-[11px] font-mono">
@@ -313,8 +304,8 @@ export function Footer() {
             <span>•</span>
             <span>Zero Over-Allocation Guard Active</span>
             <span>•</span>
-            <span className="text-emerald-400 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            <span className="text-emerald-700 flex items-center gap-1 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
               System 100% Operational
             </span>
           </div>

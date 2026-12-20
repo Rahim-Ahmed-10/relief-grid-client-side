@@ -329,15 +329,25 @@ export default function OperationsMapPage() {
       {/* Main Map + Directory Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Interactive GIS Map (3 columns on large screens) */}
-        <div className="lg:col-span-3 h-[620px] bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden relative">
-          <ReliefMap
-            incidents={filteredIncidents}
-            shelters={filteredShelters}
-            showIncidents={showIncidents}
-            showShelters={showShelters}
-            selectedLocation={selectedLocation}
-            onMarkerClick={handleMarkerSelect}
-          />
+        <div className="lg:col-span-3 h-[620px] min-h-[500px] w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden relative">
+          {mounted ? (
+            <ReliefMap
+              incidents={filteredIncidents}
+              shelters={filteredShelters}
+              showIncidents={showIncidents}
+              showShelters={showShelters}
+              selectedLocation={selectedLocation}
+              onMarkerClick={handleMarkerSelect}
+            />
+          ) : (
+            <div className="w-full h-full min-h-[520px] rounded-xl bg-slate-900/5 animate-pulse flex flex-col items-center justify-center p-6 text-slate-500">
+              <Compass className="w-12 h-12 text-emerald-600 animate-spin mb-3" />
+              <p className="font-semibold text-slate-700">Loading Bangladesh GIS Satellite Map...</p>
+              <p className="text-xs text-slate-500 mt-1">
+                Initializing Leaflet vector tiles and incident coordinates
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Tactical Marker Navigator (1 column) */}
@@ -477,24 +487,24 @@ export default function OperationsMapPage() {
           </div>
 
           {/* Quick Helplines Box */}
-          <div className="p-3 bg-slate-900 text-white border-t border-slate-800">
-            <div className="flex items-center justify-between text-[11px] text-slate-300 font-semibold mb-1">
-              <span className="flex items-center gap-1 text-amber-400">
+          <div className="p-3 bg-slate-50 text-slate-900 border-t border-slate-200">
+            <div className="flex items-center justify-between text-[11px] text-slate-600 font-semibold mb-1">
+              <span className="flex items-center gap-1 text-red-600">
                 <PhoneCall className="w-3.5 h-3.5" /> Emergency Helplines
               </span>
               <span>24/7 Operations</span>
             </div>
             <div className="grid grid-cols-3 gap-1 text-center font-mono font-bold text-xs">
-              <div className="bg-slate-800/80 p-1 rounded">
-                <span className="block text-[9px] text-slate-400 font-sans">National</span>
+              <div className="bg-white border border-slate-200 p-1 rounded text-slate-900">
+                <span className="block text-[9px] text-slate-500 font-sans">National</span>
                 999
               </div>
-              <div className="bg-slate-800/80 p-1 rounded">
-                <span className="block text-[9px] text-slate-400 font-sans">Disaster</span>
+              <div className="bg-white border border-slate-200 p-1 rounded text-slate-900">
+                <span className="block text-[9px] text-slate-500 font-sans">Disaster</span>
                 1090
               </div>
-              <div className="bg-slate-800/80 p-1 rounded">
-                <span className="block text-[9px] text-slate-400 font-sans">MoDMR</span>
+              <div className="bg-white border border-slate-200 p-1 rounded text-slate-900">
+                <span className="block text-[9px] text-slate-500 font-sans">MoDMR</span>
                 16109
               </div>
             </div>

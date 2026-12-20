@@ -47,9 +47,9 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     demoPassword: 'Coordinator@123',
     user: DEFAULT_USERS.COORDINATOR,
     desc: 'Incident priority triage, rescue flotilla dispatch, and multi-district emergency tasking.',
-    color: 'text-blue-400',
-    bg: 'bg-blue-950/30 hover:bg-blue-900/40',
-    border: 'border-blue-500/30 hover:border-blue-500/60',
+    color: 'text-blue-700',
+    bg: 'bg-blue-50/70 hover:bg-blue-50',
+    border: 'border-blue-200 hover:border-blue-300',
     icon: Compass,
   },
   {
@@ -60,9 +60,9 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     demoPassword: 'Admin@123',
     user: DEFAULT_USERS.ADMIN,
     desc: 'National command authority, full security privileges, and strategic inter-agency oversight.',
-    color: 'text-red-400',
-    bg: 'bg-red-950/30 hover:bg-red-900/40',
-    border: 'border-red-500/30 hover:border-red-500/60',
+    color: 'text-red-700',
+    bg: 'bg-red-50/70 hover:bg-red-50',
+    border: 'border-red-200 hover:border-red-300',
     icon: Shield,
   },
   {
@@ -74,9 +74,9 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     organizationId: 'org-bdrcs-01',
     user: DEFAULT_USERS.ORGANIZATION,
     desc: 'Warehouse inventory supply chains, zero over-allocation guarantees, and convoy transit.',
-    color: 'text-purple-400',
-    bg: 'bg-purple-950/30 hover:bg-purple-900/40',
-    border: 'border-purple-500/30 hover:border-purple-500/60',
+    color: 'text-purple-700',
+    bg: 'bg-purple-50/70 hover:bg-purple-50',
+    border: 'border-purple-200 hover:border-purple-300',
     icon: Building2,
   },
   {
@@ -87,9 +87,9 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     demoPassword: 'Shelter@123',
     user: DEFAULT_USERS.SHELTER_MANAGER,
     desc: 'Safe haven admissions, strict capacity invariant protection, and evacuee dignity care.',
-    color: 'text-amber-400',
-    bg: 'bg-amber-950/30 hover:bg-amber-900/40',
-    border: 'border-amber-500/30 hover:border-amber-500/60',
+    color: 'text-amber-700',
+    bg: 'bg-amber-50/70 hover:bg-amber-50',
+    border: 'border-amber-200 hover:border-amber-300',
     icon: Users,
   },
   {
@@ -100,9 +100,9 @@ const DEMO_ROLES: DemoRoleConfig[] = [
     demoPassword: 'Volunteer@123',
     user: DEFAULT_USERS.VOLUNTEER,
     desc: 'Swift-water boat rescue, frontline first aid, and community ration distribution.',
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-950/30 hover:bg-emerald-900/40',
-    border: 'border-emerald-500/30 hover:border-emerald-500/60',
+    color: 'text-emerald-700',
+    bg: 'bg-emerald-50/70 hover:bg-emerald-50',
+    border: 'border-emerald-200 hover:border-emerald-300',
     icon: HeartHandshake,
   },
 ];
@@ -119,15 +119,12 @@ export default function LoginPage() {
   const [demoLoadingRole, setDemoLoadingRole] = useState<Role | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Fill pre-seeded credentials for rapid testing
   const handleAutoFill = (roleEmail: string, rolePass: string) => {
     setEmail(roleEmail);
     setPassword(rolePass);
     setErrorMessage(null);
   };
 
-  // One-click demo login: authenticates via POST /api/auth/login (or registers if unseeded),
-  // persists real JWT token + user to localStorage and reliefStore, then redirects to /dashboard.
   const handleDemoLogin = async (item: DemoRoleConfig) => {
     setErrorMessage(null);
     setDemoLoadingRole(item.role);
@@ -159,7 +156,6 @@ export default function LoginPage() {
     }
   };
 
-  // Standard API Login
   const handleStandardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -197,25 +193,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center bg-slate-950 text-slate-100">
-      {/* Background radial glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(220,38,38,0.12),transparent_70%)] pointer-events-none" />
-
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center bg-slate-50 text-slate-900 relative">
       <div className="w-full max-w-4xl relative z-10 space-y-8">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5 mb-2 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-600 flex items-center justify-center text-white shadow-lg border border-red-500/30 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
               <Shield className="w-5 h-5" />
             </div>
-            <span className="text-2xl font-bold tracking-tight text-white">
-              Relief<span className="text-red-500">Grid</span>
+            <span className="text-2xl font-bold tracking-tight text-slate-900">
+              Relief<span className="text-red-600">Grid</span>
             </span>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Disaster Operations Portal Login
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
             Access the national crisis coordination command. Sign in with verified responder credentials
             or select a pre-authorized demo role below.
           </p>
@@ -224,25 +217,25 @@ export default function LoginPage() {
         {/* ===================================================================
             SECTION 1: STANDARD EMAIL & PASSWORD FORM (Connected to API)
         =================================================================== */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-red-400" />
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+              <Lock className="w-4 h-4 text-red-600" />
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
                 Verified Responder Sign In
               </h2>
             </div>
-            <span className="text-[11px] font-mono text-slate-400 bg-slate-950/80 border border-slate-800 px-2.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-mono text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
               JWT Protected API
             </span>
           </div>
 
           {/* Error Alert Message */}
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2.5 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <span className="font-semibold text-white">Authentication Notice: </span>
+                <span className="font-semibold text-red-900">Authentication Notice: </span>
                 <span>{errorMessage}</span>
               </div>
             </div>
@@ -252,11 +245,11 @@ export default function LoginPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Email Address */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Official Email Address
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
@@ -268,18 +261,18 @@ export default function LoginPage() {
                       if (errorMessage) setErrorMessage(null);
                     }}
                     placeholder="coordinator@reliefgrid.bd"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all font-mono"
                   />
                 </div>
               </div>
 
               {/* Password */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Secure Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -291,51 +284,51 @@ export default function LoginPage() {
                       if (errorMessage) setErrorMessage(null);
                     }}
                     placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all font-mono"
                   />
                 </div>
               </div>
             </div>
 
             {/* Quick Auto-Fill Pre-Seeded Credentials */}
-            <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-1.5 text-slate-400">
-                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-                <span className="font-semibold text-slate-300">Quick Test Credentials:</span>
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1.5 text-slate-600">
+                <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                <span className="font-semibold text-slate-800">Quick Test Credentials:</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleAutoFill('coordinator@reliefgrid.bd', 'Coordinator@123')}
-                  className="px-2.5 py-1 rounded-lg bg-blue-950/60 hover:bg-blue-900/60 border border-blue-500/40 text-[11px] font-mono text-blue-300 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[11px] font-mono text-blue-700 font-medium transition-colors"
                 >
                   Coordinator
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAutoFill('admin@reliefgrid.bd', 'Admin@123')}
-                  className="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 text-[11px] font-mono text-red-300 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-mono text-red-700 font-medium transition-colors"
                 >
                   Admin
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAutoFill('organization@reliefgrid.bd', 'Organization@123')}
-                  className="px-2.5 py-1 rounded-lg bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/40 text-[11px] font-mono text-purple-300 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-[11px] font-mono text-purple-700 font-medium transition-colors"
                 >
                   Organization
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAutoFill('shelter@reliefgrid.bd', 'Shelter@123')}
-                  className="px-2.5 py-1 rounded-lg bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/40 text-[11px] font-mono text-amber-300 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-mono text-amber-800 font-medium transition-colors"
                 >
                   Shelter
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAutoFill('volunteer@reliefgrid.bd', 'Volunteer@123')}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-500/40 text-[11px] font-mono text-emerald-300 transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-mono text-emerald-700 font-medium transition-colors"
                 >
                   Volunteer
                 </button>
@@ -343,19 +336,19 @@ export default function LoginPage() {
             </div>
 
             {/* Remember Me & Helpline */}
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-slate-600">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded bg-slate-950 border-slate-700 text-red-600 focus:ring-red-500"
+                  className="rounded bg-white border-slate-300 text-red-600 focus:ring-red-500"
                 />
                 <span>Keep session active during disaster operations</span>
               </label>
               <a
                 href="tel:1090"
-                className="text-red-400 hover:text-red-300 transition-colors flex items-center gap-1 font-mono"
+                className="text-red-600 hover:text-red-700 transition-colors flex items-center gap-1 font-mono font-semibold"
               >
                 <PhoneCall className="w-3 h-3" />
                 Helpline: 1090
@@ -366,7 +359,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading || demoLoadingRole !== null}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -383,9 +376,9 @@ export default function LoginPage() {
           </form>
 
           {/* Toggle link to Register */}
-          <div className="mt-4 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
+          <div className="mt-4 pt-4 border-t border-slate-200 text-center text-xs text-slate-600">
             Don&apos;t have an operational account yet?{' '}
-            <Link href="/register" className="font-semibold text-red-400 hover:text-red-300 underline">
+            <Link href="/register" className="font-semibold text-red-600 hover:text-red-700 underline">
               Register for ReliefGrid Command
             </Link>
           </div>
@@ -394,15 +387,15 @@ export default function LoginPage() {
         {/* ===================================================================
             SECTION 2: ONE-CLICK DEMO LOGIN (All 5 Roles via JWT API)
         =================================================================== */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+              <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
                 One-Click Instant Demo Login
               </h2>
             </div>
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
               JWT Backend Authenticated
             </span>
           </div>
@@ -420,18 +413,18 @@ export default function LoginPage() {
                   disabled={demoLoadingRole !== null || isLoading}
                   onClick={() => handleDemoLogin(item)}
                   className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between group disabled:opacity-60 ${item.bg} ${item.border} ${
-                    isCurrent ? 'ring-1 ring-red-500 shadow-md shadow-red-950/30' : ''
+                    isCurrent ? 'ring-1 ring-red-500 shadow-sm' : ''
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <div className={`p-1.5 rounded-lg bg-slate-900/60 ${item.color}`}>
+                        <div className={`p-1.5 rounded-lg bg-white border border-slate-200 ${item.color}`}>
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-white text-xs">{item.title}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">{item.badge}</div>
+                          <div className="font-bold text-slate-900 text-xs">{item.title}</div>
+                          <div className="text-[10px] text-slate-500 font-mono">{item.badge}</div>
                         </div>
                       </div>
                       {isCurrent && (
@@ -440,12 +433,12 @@ export default function LoginPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400 leading-relaxed mb-3 line-clamp-2">
+                    <p className="text-[11px] text-slate-600 leading-relaxed mb-3 line-clamp-2">
                       {item.desc}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-xs font-semibold text-white group-hover:text-red-400 transition-colors">
+                  <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-slate-900 group-hover:text-red-600 transition-colors">
                     {isRoleLoading ? (
                       <>
                         <span>Signing in...</span>

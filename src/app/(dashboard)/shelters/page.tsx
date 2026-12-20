@@ -1,30 +1,18 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import Link from 'next/link';
 import {
   Building2,
   Search,
-  Filter,
   Plus,
   MapPin,
-  Users,
-  CheckCircle2,
   AlertTriangle,
-  PhoneCall,
-  Clock,
-  Sparkles,
   X,
-  Shield,
-  Layers,
-  ArrowRight,
-  Droplets,
-  Sun,
   Activity,
 } from 'lucide-react';
 import { useReliefStore } from '@/store/reliefStore';
-import { Shelter, ShelterType, ShelterStatus } from '@/lib/types';
-import { formatNumber, formatIsoDate, formatIsoTime } from '@/lib/format';
+import { Shelter, ShelterType } from '@/lib/types';
+import { formatNumber, formatIsoTime } from '@/lib/format';
 
 const SHELTER_TYPES: { value: string; label: string }[] = [
   { value: 'ALL', label: 'All Shelter Types' },
@@ -43,9 +31,7 @@ export default function SheltersManagementPage() {
     addShelter,
     updateShelterOccupancy,
     admitEvacuees,
-    dischargeEvacuees,
     activityLogs,
-    currentRole,
   } = useReliefStore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,7 +43,6 @@ export default function SheltersManagementPage() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [occupancyModalShelter, setOccupancyModalShelter] = useState<Shelter | null>(null);
   const [targetOccupancyInput, setTargetOccupancyInput] = useState<number>(0);
-  const [admitCountInput, setAdmitCountInput] = useState<number>(50);
 
   // New shelter form state
   const [newName, setNewName] = useState('');
@@ -71,7 +56,10 @@ export default function SheltersManagementPage() {
   const [newPhone, setNewPhone] = useState('+8801711000000');
 
   // Toast / Feedback
-  const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [toastMessage, setToastMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   // Filtered Shelters
   const filteredShelters = useMemo(() => {
@@ -125,9 +113,7 @@ export default function SheltersManagementPage() {
 
   // Shelter Activity History
   const shelterLogs = useMemo(() => {
-    return activityLogs
-      .filter((log) => log.entityType === 'SHELTER')
-      .slice(0, 6);
+    return activityLogs.filter((log) => log.entityType === 'SHELTER').slice(0, 6);
   }, [activityLogs]);
 
   // Handle direct occupancy update
@@ -139,13 +125,13 @@ export default function SheltersManagementPage() {
     if (result.success) {
       setToastMessage({
         type: 'success',
-        text: `✓ Updated occupancy for "${occupancyModalShelter.name}" to ${targetOccupancyInput}/${occupancyModalShelter.capacity} evacuees.`,
+        text: `Updated occupancy for "${occupancyModalShelter.name}" to ${targetOccupancyInput}/${occupancyModalShelter.capacity} evacuees.`,
       });
       setOccupancyModalShelter(null);
     } else {
       setToastMessage({
         type: 'error',
-        text: `⚠️ Invariant Blocked: ${result.error}`,
+        text: `Invariant Blocked: ${result.error}`,
       });
     }
     setTimeout(() => setToastMessage(null), 4500);
@@ -157,12 +143,12 @@ export default function SheltersManagementPage() {
     if (res.success) {
       setToastMessage({
         type: 'success',
-        text: `✓ Admitted ${count} evacuees to "${shelterName}". Capacity verified.`,
+        text: `Admitted ${count} evacuees to "${shelterName}". Capacity verified.`,
       });
     } else {
       setToastMessage({
         type: 'error',
-        text: `⚠️ Capacity Limit Exceeded: ${res.error}`,
+        text: `Capacity Limit Exceeded: ${res.error}`,
       });
     }
     setTimeout(() => setToastMessage(null), 4500);
@@ -209,32 +195,35 @@ export default function SheltersManagementPage() {
     if (res.success) {
       setToastMessage({
         type: 'success',
-        text: `✓ Registered new shelter "${newName}" (Capacity: ${newCapacity}).`,
+        text: `Registered new shelter "${newName}" (Capacity: ${newCapacity}).`,
       });
       setCreateModalOpen(false);
       setNewName('');
     } else {
       setToastMessage({
         type: 'error',
-        text: `⚠️ ${res.error || 'Failed to register shelter.'}`,
+        text: `${res.error || 'Failed to register shelter.'}`,
       });
     }
     setTimeout(() => setToastMessage(null), 4500);
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto text-slate-900">
       {/* Toast Alert */}
       {toastMessage && (
         <div
-          className={`p-3.5 rounded-2xl border text-xs font-mono flex items-center justify-between shadow-xl ${
+          className={`p-3.5 rounded-2xl border text-xs font-mono flex items-center justify-between shadow-md ${
             toastMessage.type === 'error'
-              ? 'bg-red-950 border-red-500/50 text-red-200'
-              : 'bg-emerald-950 border-emerald-500/50 text-emerald-200'
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
           }`}
         >
           <span>{toastMessage.text}</span>
-          <button onClick={() => setToastMessage(null)} className="hover:text-white">
+          <button
+            onClick={() => setToastMessage(null)}
+            className="text-slate-500 hover:text-slate-900"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -244,22 +233,22 @@ export default function SheltersManagementPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Building2 className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-mono uppercase font-bold text-blue-400 tracking-wider">
+            <Building2 className="w-4 h-4 text-blue-600" />
+            <span className="text-xs font-mono uppercase font-bold text-blue-600 tracking-wider">
               Safe Havens & Multi-Purpose Killas
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Cyclone & Flood Shelters Management
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Strict capacity protection invariant: occupancy cannot exceed maximum shelter capacity.
           </p>
         </div>
 
         <button
           onClick={() => setCreateModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-950/50 transition-all hover:scale-[1.02] flex-shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all hover:scale-[1.02] flex-shrink-0"
         >
           <Plus className="w-4 h-4" />
           Register New Shelter
@@ -268,43 +257,53 @@ export default function SheltersManagementPage() {
 
       {/* KPI Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div className="text-[10px] uppercase font-mono text-slate-400">Total Shelters</div>
-          <div className="text-2xl font-bold text-white font-mono mt-0.5">{stats.total}</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="text-[10px] uppercase font-mono text-slate-500">Total Shelters</div>
+          <div className="text-2xl font-bold text-slate-900 font-mono mt-0.5">{stats.total}</div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <div className="text-[10px] uppercase font-mono text-slate-400">Total Bed Capacity</div>
-          <div className="text-2xl font-bold text-white font-mono mt-0.5">
+        <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs">
+          <div className="text-[10px] uppercase font-mono text-slate-500">Total Bed Capacity</div>
+          <div className="text-2xl font-bold text-slate-900 font-mono mt-0.5">
             {formatNumber(stats.capacityTotal)}
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-blue-500/30">
-          <div className="text-[10px] uppercase font-mono text-blue-400 font-semibold">Current Occupancy</div>
-          <div className="text-2xl font-bold text-blue-400 font-mono mt-0.5">
+        <div className="p-3.5 rounded-2xl bg-white border border-blue-200 shadow-xs">
+          <div className="text-[10px] uppercase font-mono text-blue-700 font-semibold">
+            Current Occupancy
+          </div>
+          <div className="text-2xl font-bold text-blue-700 font-mono mt-0.5">
             {formatNumber(stats.occupancyTotal)}
           </div>
-          <div className="text-[10px] text-slate-400 mt-1 font-mono">{stats.overallRatio}% utilized</div>
+          <div className="text-[10px] text-slate-500 mt-1 font-mono">
+            {stats.overallRatio}% utilized
+          </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
-          <div className="text-[10px] uppercase font-mono text-emerald-400 font-semibold">Available Spaces</div>
-          <div className="text-2xl font-bold text-emerald-400 font-mono mt-0.5">
+        <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-xs">
+          <div className="text-[10px] uppercase font-mono text-emerald-700 font-semibold">
+            Available Spaces
+          </div>
+          <div className="text-2xl font-bold text-emerald-700 font-mono mt-0.5">
             {formatNumber(stats.availableTotal)}
           </div>
-          <div className="text-[10px] text-emerald-400 mt-1 font-mono">Capacity Protected</div>
+          <div className="text-[10px] text-emerald-700 mt-1 font-mono">Capacity Protected</div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-red-500/30">
-          <div className="text-[10px] uppercase font-mono text-red-400 font-semibold">High-Load Facilities</div>
-          <div className="text-2xl font-bold text-red-400 font-mono mt-0.5">{stats.nearOrFullCount}</div>
-          <div className="text-[10px] text-red-400 mt-1 font-mono">&ge; 85% or Full</div>
+        <div className="p-3.5 rounded-2xl bg-white border border-red-200 shadow-xs">
+          <div className="text-[10px] uppercase font-mono text-red-700 font-semibold">
+            High-Load Facilities
+          </div>
+          <div className="text-2xl font-bold text-red-700 font-mono mt-0.5">
+            {stats.nearOrFullCount}
+          </div>
+          <div className="text-[10px] text-red-700 mt-1 font-mono">&ge; 85% or Full</div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -313,7 +312,7 @@ export default function SheltersManagementPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search shelter by name, district, upazila, manager..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
             />
           </div>
 
@@ -321,7 +320,7 @@ export default function SheltersManagementPage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
             >
               {SHELTER_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -335,7 +334,7 @@ export default function SheltersManagementPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
             >
               <option value="ALL">All Statuses</option>
               <option value="OPEN">OPEN (Available spaces)</option>
@@ -346,13 +345,13 @@ export default function SheltersManagementPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-slate-400 text-[11px]">Special Facilities:</span>
+            <span className="text-slate-600 text-[11px]">Special Facilities:</span>
             <select
               value={filterFacilities}
               onChange={(e) => setFilterFacilities(e.target.value)}
-              className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+              className="px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
             >
               <option value="ALL">All Facilities</option>
               <option value="WOMEN">Must Have Separate Women Rooms</option>
@@ -362,8 +361,8 @@ export default function SheltersManagementPage() {
             </select>
           </div>
 
-          <div className="text-slate-400 font-mono text-[11px]">
-            Showing <strong className="text-white">{filteredShelters.length}</strong> shelters
+          <div className="text-slate-600 font-mono text-[11px]">
+            Showing <strong className="text-slate-900">{filteredShelters.length}</strong> shelters
           </div>
         </div>
       </div>
@@ -371,111 +370,116 @@ export default function SheltersManagementPage() {
       {/* Shelters Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredShelters.map((s) => {
-          const ratio = Math.round((s.currentOccupancy / s.capacity) * 100);
+          const ratio = s.capacity > 0 ? Math.round((s.currentOccupancy / s.capacity) * 100) : 0;
           const isFull = s.currentOccupancy >= s.capacity;
           const isNear = ratio >= 85 && !isFull;
 
           return (
             <div
               key={s.id}
-              className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between shadow-md group"
+              className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all flex flex-col justify-between shadow-xs group"
             >
               <div>
                 {/* Header */}
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                     {s.type.replace(/_/g, ' ')}
                   </span>
 
                   <span
                     className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
                       isFull
-                        ? 'bg-red-950 text-red-400 border border-red-800'
+                        ? 'bg-red-50 text-red-700 border border-red-200'
                         : isNear
-                        ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                        : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                     }`}
                   >
                     {s.status} ({ratio}%)
                   </span>
                 </div>
 
-                <h3 className="font-bold text-white text-sm group-hover:text-blue-400 transition-colors line-clamp-1 mb-1">
+                <h3 className="font-bold text-slate-900 text-sm group-hover:text-blue-600 transition-colors line-clamp-1 mb-1">
                   {s.name}
                 </h3>
 
-                <div className="text-xs text-slate-400 flex items-center gap-1 mb-3">
-                  <MapPin className="w-3.5 h-3.5 text-red-400 flex-shrink-0" />
-                  <span className="truncate">{s.upazila}, {s.district}</span>
+                <div className="text-xs text-slate-600 flex items-center gap-1 mb-3">
+                  <MapPin className="w-3.5 h-3.5 text-red-600 flex-shrink-0" />
+                  <span className="truncate">
+                    {s.upazila}, {s.district}
+                  </span>
                 </div>
 
                 {/* Occupancy bar */}
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 mb-3">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 mb-3">
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-slate-400 text-[11px]">Occupancy:</span>
-                    <strong className="text-white">
+                    <span className="text-slate-600 text-[11px]">Occupancy:</span>
+                    <strong className="text-slate-900">
                       {s.currentOccupancy} / {s.capacity} evacuees
                     </strong>
                   </div>
-                  <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+                  <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        isFull ? 'bg-red-500' : isNear ? 'bg-amber-500' : 'bg-emerald-500'
+                        isFull ? 'bg-red-600' : isNear ? 'bg-amber-500' : 'bg-emerald-600'
                       }`}
                       style={{ width: `${Math.min(100, ratio)}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
                     <span>Available Spaces:</span>
-                    <strong className="text-emerald-400 font-mono font-bold">{s.availableSpace} left</strong>
+                    <strong className="text-emerald-700 font-mono font-bold">
+                      {s.availableSpace} left
+                    </strong>
                   </div>
                 </div>
 
                 {/* Facilities Badges */}
                 <div className="flex flex-wrap gap-1 text-[10px] font-mono mb-3">
                   {s.facilities.waterSupply && (
-                    <span className="px-1.5 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-800">
-                      💧 Water
+                    <span className="px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200">
+                      Water
                     </span>
                   )}
                   {s.facilities.solarPower && (
-                    <span className="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-800">
-                      ☀️ Solar
+                    <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                      Solar
                     </span>
                   )}
                   {s.facilities.medicalPost && (
-                    <span className="px-1.5 py-0.5 rounded bg-slate-950 text-red-300 border border-slate-800">
-                      🏥 Medical
+                    <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-800 border border-red-200">
+                      Medical
                     </span>
                   )}
                   {s.facilities.separateRoomsWomen && (
-                    <span className="px-1.5 py-0.5 rounded bg-slate-950 text-purple-300 border border-slate-800">
-                      🚺 Women Safe
+                    <span className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200">
+                      Women Safe
                     </span>
                   )}
                 </div>
 
-                <div className="text-[11px] text-slate-400">
-                  Manager: <strong className="text-slate-200">{s.managerName || 'Assigned Master'}</strong>{' '}
-                  <span className="font-mono text-[10px]">({s.managerPhone})</span>
+                <div className="text-[11px] text-slate-600">
+                  Manager:{' '}
+                  <strong className="text-slate-900">{s.managerName || 'Assigned Master'}</strong>{' '}
+                  <span className="font-mono text-[10px] text-slate-500">({s.managerPhone})</span>
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="pt-3 mt-3 border-t border-slate-800/80 flex items-center gap-2">
+              <div className="pt-3 mt-3 border-t border-slate-200 flex items-center gap-2">
                 <button
                   onClick={() => {
                     setOccupancyModalShelter(s);
                     setTargetOccupancyInput(s.currentOccupancy);
                   }}
-                  className="flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold bg-blue-600/30 hover:bg-blue-600/50 text-blue-200 border border-blue-500/40 transition-colors text-center"
+                  className="flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors text-center"
                 >
                   Set Occupancy
                 </button>
                 <button
                   onClick={() => handleQuickAdmit(s.id, s.name, 50)}
                   disabled={isFull}
-                  className="py-1.5 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   +50
                 </button>
@@ -488,34 +492,37 @@ export default function SheltersManagementPage() {
       {/* =====================================================================
           OCCUPANCY HISTORY / AUDIT STREAM
       ===================================================================== */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+            <Activity className="w-4 h-4 text-emerald-600" />
+            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
               Recent Shelter Occupancy & Evacuee Intake Audit
             </h3>
           </div>
-          <span className="text-xs text-slate-400 font-mono">
-            Capacity Guard Audit Log
-          </span>
+          <span className="text-xs text-slate-500 font-mono">Capacity Guard Audit Log</span>
         </div>
 
-        <div className="divide-y divide-slate-800/80">
+        <div className="divide-y divide-slate-200">
           {shelterLogs.map((log) => (
-            <div key={log.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div
+              key={log.id}
+              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            >
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-950 text-blue-300 border border-slate-800 flex-shrink-0">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 flex-shrink-0">
                   {log.action.replace(/_/g, ' ')}
                 </span>
                 <div>
-                  <span className="font-bold text-white">{log.userName}</span>{' '}
-                  <span className="text-slate-400 text-[11px]">
-                    {typeof log.details === 'string' ? log.details : JSON.stringify(log.details)}
+                  <span className="font-bold text-slate-900">{log.userName}</span>{' '}
+                  <span className="text-slate-600 text-[11px]">
+                    {typeof log.details === 'string'
+                      ? log.details
+                      : JSON.stringify(log.details)}
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-slate-400 flex-shrink-0">
+              <span className="text-[10px] font-mono text-slate-500 flex-shrink-0">
                 {formatIsoTime(log.timestamp)} UTC
               </span>
             </div>
@@ -527,39 +534,41 @@ export default function SheltersManagementPage() {
           UPDATE OCCUPANCY MODAL (WITH CAPACITY INVARIANT VALIDATION)
       ===================================================================== */}
       {occupancyModalShelter && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-4 animate-scaleUp">
-            <div className="flex items-start justify-between pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative space-y-4">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200">
               <div>
-                <span className="text-[10px] font-mono text-blue-400 font-bold uppercase tracking-wider">
+                <span className="text-[10px] font-mono text-blue-600 font-bold uppercase tracking-wider">
                   Capacity Invariant Guard
                 </span>
-                <h3 className="text-lg font-bold text-white tracking-tight">
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                   Adjust Occupancy for {occupancyModalShelter.name}
                 </h3>
               </div>
               <button
                 onClick={() => setOccupancyModalShelter(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs font-mono">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-slate-400">Total Approved Capacity:</span>
-                <strong className="text-white">{occupancyModalShelter.capacity} evacuees</strong>
+                <span className="text-slate-600">Total Approved Capacity:</span>
+                <strong className="text-slate-900">{occupancyModalShelter.capacity} evacuees</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Current Count:</span>
-                <span className="text-blue-400">{occupancyModalShelter.currentOccupancy} evacuees</span>
+                <span className="text-slate-600">Current Count:</span>
+                <span className="text-blue-700 font-semibold">
+                  {occupancyModalShelter.currentOccupancy} evacuees
+                </span>
               </div>
             </div>
 
             <form onSubmit={handleUpdateOccupancySubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   New Headcount Occupancy:
                 </label>
                 <input
@@ -567,18 +576,19 @@ export default function SheltersManagementPage() {
                   min={0}
                   required
                   value={targetOccupancyInput}
-                  onChange={(e) => setTargetOccupancyInput(parseInt(e.target.value) || 0)}
-                  className={`w-full px-3 py-2 bg-slate-950 border rounded-xl text-xs font-mono text-white focus:outline-none ${
+                  onChange={(e) => setTargetOccupancyInput(parseInt(e.target.value, 10) || 0)}
+                  className={`w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:bg-white ${
                     targetOccupancyInput > occupancyModalShelter.capacity
                       ? 'border-red-500'
-                      : 'border-slate-700 focus:border-blue-500'
+                      : 'border-slate-300 focus:border-blue-500'
                   }`}
                 />
 
                 {targetOccupancyInput > occupancyModalShelter.capacity && (
-                  <p className="text-[11px] font-mono text-red-400 mt-1.5 flex items-center gap-1 font-bold">
+                  <p className="text-[11px] font-mono text-red-700 mt-1.5 flex items-center gap-1 font-bold">
                     <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                    Exceeds Capacity: Max limit is {occupancyModalShelter.capacity} evacuees ({targetOccupancyInput - occupancyModalShelter.capacity} over capacity)!
+                    Exceeds Capacity: Max limit is {occupancyModalShelter.capacity} evacuees (
+                    {targetOccupancyInput - occupancyModalShelter.capacity} over capacity)!
                   </p>
                 )}
               </div>
@@ -587,14 +597,17 @@ export default function SheltersManagementPage() {
                 <button
                   type="button"
                   onClick={() => setOccupancyModalShelter(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={targetOccupancyInput > occupancyModalShelter.capacity || targetOccupancyInput < 0}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-950/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                  disabled={
+                    targetOccupancyInput > occupancyModalShelter.capacity ||
+                    targetOccupancyInput < 0
+                  }
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                 >
                   Save & Validate Invariant
                 </button>
@@ -608,20 +621,20 @@ export default function SheltersManagementPage() {
           CREATE SHELTER MODAL
       ===================================================================== */}
       {createModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative space-y-4 animate-scaleUp">
-            <div className="flex items-start justify-between pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative space-y-4">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200">
               <div>
-                <span className="text-[10px] font-mono text-blue-400 font-bold uppercase tracking-wider">
+                <span className="text-[10px] font-mono text-blue-600 font-bold uppercase tracking-wider">
                   New Safe Haven Registry
                 </span>
-                <h3 className="text-lg font-bold text-white tracking-tight">
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                   Register Cyclone & Flood Shelter
                 </h3>
               </div>
               <button
                 onClick={() => setCreateModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -629,7 +642,7 @@ export default function SheltersManagementPage() {
 
             <form onSubmit={handleCreateShelterSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Shelter Name *
                 </label>
                 <input
@@ -638,17 +651,17 @@ export default function SheltersManagementPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g. Companiganj Govt. High School Flood Refuge"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Type</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Type</label>
                   <select
                     value={newType}
                     onChange={(e) => setNewType(e.target.value as ShelterType)}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
                   >
                     <option value="CYCLONE_SHELTER">Cyclone Shelter (Mujib Killa)</option>
                     <option value="SCHOOL">School / College</option>
@@ -658,63 +671,73 @@ export default function SheltersManagementPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Capacity (Evacuees) *</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Capacity (Evacuees) *
+                  </label>
                   <input
                     type="number"
                     min={50}
                     required
                     value={newCapacity}
-                    onChange={(e) => setNewCapacity(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none"
+                    onChange={(e) => setNewCapacity(parseInt(e.target.value, 10) || 0)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">District</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    District
+                  </label>
                   <input
                     type="text"
                     required
                     value={newDistrict}
                     onChange={(e) => setNewDistrict(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Upazila</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Upazila
+                  </label>
                   <input
                     type="text"
                     required
                     value={newUpazila}
                     onChange={(e) => setNewUpazila(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Shelter Manager Name</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Shelter Manager Name
+                  </label>
                   <input
                     type="text"
                     required
                     value={newManager}
                     onChange={(e) => setNewManager(e.target.value)}
                     placeholder="Headmaster / Officer"
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Contact Phone</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                    Contact Phone
+                  </label>
                   <input
                     type="tel"
                     required
                     value={newPhone}
                     onChange={(e) => setNewPhone(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -723,13 +746,13 @@ export default function SheltersManagementPage() {
                 <button
                   type="button"
                   onClick={() => setCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-950/60 transition-all"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all"
                 >
                   Register Shelter
                 </button>

@@ -16,7 +16,7 @@ function ConditionalLayoutContent({ children }: ConditionalLayoutProps) {
   const isDashboardRoute = Boolean(pathname?.startsWith('/dashboard'));
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-red-600 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-red-600 selection:text-white">
       {!isDashboardRoute && <Navbar />}
       <main className="flex-1 flex flex-col">{children}</main>
       {!isDashboardRoute && <Footer />}
@@ -26,7 +26,7 @@ function ConditionalLayoutContent({ children }: ConditionalLayoutProps) {
 
 export function ConditionalLayout({ children }: ConditionalLayoutProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-slate-100" />}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 text-slate-900" />}>
       <ConditionalLayoutContent>{children}</ConditionalLayoutContent>
     </Suspense>
   );

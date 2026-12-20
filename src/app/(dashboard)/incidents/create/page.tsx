@@ -163,33 +163,33 @@ export default function CreateIncidentPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/incidents"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Incidents Register
         </Link>
 
-        <span className="text-[11px] font-mono text-red-400 bg-red-950/60 border border-red-800/60 px-2.5 py-0.5 rounded-full">
+        <span className="text-[11px] font-mono text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
           Field Dispatch Triage Active
         </span>
       </div>
 
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl backdrop-blur-md">
-        <div className="mb-6 pb-4 border-b border-slate-800">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div className="mb-6 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle className="w-5 h-5 text-red-500 animate-pulse" />
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            <AlertTriangle className="w-5 h-5 text-red-600 animate-pulse" />
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               Report Emergency Disaster Incident
             </h1>
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-600">
             Submit a real-time disaster event for priority calculation, inter-agency notification, and rescue flotilla allocation.
           </p>
         </div>
 
         {/* Validation Errors Box */}
         {errors.length > 0 && (
-          <div className="mb-6 p-4 rounded-2xl bg-red-950/50 border border-red-500/50 space-y-1 text-xs text-red-300">
-            <div className="font-bold flex items-center gap-1.5 text-red-200">
+          <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 space-y-1 text-xs text-red-700">
+            <div className="font-bold flex items-center gap-1.5 text-red-800">
               <AlertTriangle className="w-4 h-4" /> Please resolve the following validation issues:
             </div>
             <ul className="list-disc list-inside space-y-0.5 pl-2">
@@ -203,12 +203,12 @@ export default function CreateIncidentPage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Incident Identity & Categorization */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-300 flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-red-400" /> 1. Incident Overview & Severity
+            <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-700 flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-red-600" /> 1. Incident Overview & Severity
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Incident Title *
               </label>
               <input
@@ -217,19 +217,19 @@ export default function CreateIncidentPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Surma River Flash Flood Inundation - Tahirpur"
-                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
+                className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Disaster Type *
                 </label>
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value as DisasterType)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-red-500"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 >
                   <option value="FLASH_FLOOD">Flash Flood (Mountain Runoff)</option>
                   <option value="FLOOD">Monsoon River Inundation</option>
@@ -244,24 +244,24 @@ export default function CreateIncidentPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Severity Level *
                 </label>
                 <select
                   value={severity}
                   onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-red-500 font-bold"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500 font-bold"
                 >
-                  <option value="CRITICAL" className="text-red-400">CRITICAL (Mass displacement, imminent casualties)</option>
-                  <option value="HIGH" className="text-orange-400">HIGH (Major inundation, road severance)</option>
-                  <option value="MEDIUM" className="text-amber-400">MEDIUM (Local submergence, crops damaged)</option>
-                  <option value="LOW" className="text-emerald-400">LOW (Early warning, localized seepage)</option>
+                  <option value="CRITICAL" className="text-red-700">CRITICAL (Mass displacement, imminent casualties)</option>
+                  <option value="HIGH" className="text-orange-700">HIGH (Major inundation, road severance)</option>
+                  <option value="MEDIUM" className="text-amber-700">MEDIUM (Local submergence, crops damaged)</option>
+                  <option value="LOW" className="text-emerald-700">LOW (Early warning, localized seepage)</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Detailed Situation Description *
               </label>
               <textarea
@@ -270,27 +270,27 @@ export default function CreateIncidentPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe current water levels, access roads cut off, vulnerable population trapped on roofs, or immediate medical aid required..."
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500"
               />
             </div>
           </div>
 
           {/* Section 2: Geographic Location & GPS */}
-          <div className="space-y-4 pt-4 border-t border-slate-800">
+          <div className="space-y-4 pt-4 border-t border-slate-200">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-300 flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-red-400" /> 2. Location & Coordinates (Bangladesh)
+              <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-700 flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-red-600" /> 2. Location & Coordinates (Bangladesh)
               </h3>
 
               {/* Hotspot Presets */}
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <div className="flex items-center gap-1.5 text-xs text-slate-600">
                 <span className="text-[11px]">Quick GPS Preset:</span>
                 <select
                   onChange={(e) => {
                     const preset = HOTSPOT_GPS_PRESETS[Number(e.target.value)];
                     if (preset) handleApplyPreset(preset);
                   }}
-                  className="px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-red-400 font-mono"
+                  className="px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs text-red-700 font-mono"
                 >
                   {HOTSPOT_GPS_PRESETS.map((p, idx) => (
                     <option key={p.name} value={idx}>
@@ -303,11 +303,11 @@ export default function CreateIncidentPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Division</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">Division</label>
                 <select
                   value={division}
                   onChange={(e) => handleDivisionChange(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 >
                   {Object.keys(BANGLADESH_DIVISIONS).map((div) => (
                     <option key={div} value={div}>
@@ -318,11 +318,11 @@ export default function CreateIncidentPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">District</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">District</label>
                 <select
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 >
                   {(BANGLADESH_DIVISIONS[division] || []).map((dst) => (
                     <option key={dst} value={dst}>
@@ -333,21 +333,21 @@ export default function CreateIncidentPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Upazila</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">Upazila</label>
                 <input
                   type="text"
                   required
                   value={upazila}
                   onChange={(e) => setUpazila(e.target.value)}
                   placeholder="e.g. Tahirpur / Companiganj"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-1">
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Detailed Address / Landmark
                 </label>
                 <input
@@ -356,12 +356,12 @@ export default function CreateIncidentPage() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Ward 2, Near Embankment Ghat"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Latitude (°N) *
                 </label>
                 <input
@@ -370,12 +370,12 @@ export default function CreateIncidentPage() {
                   required
                   value={latitude}
                   onChange={(e) => setLatitude(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Longitude (°E) *
                 </label>
                 <input
@@ -384,21 +384,21 @@ export default function CreateIncidentPage() {
                   required
                   value={longitude}
                   onChange={(e) => setLongitude(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
             </div>
           </div>
 
           {/* Section 3: Affected Population & Metrics */}
-          <div className="space-y-4 pt-4 border-t border-slate-800">
-            <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-300 flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-amber-400" /> 3. Population Impact & Water Level
+          <div className="space-y-4 pt-4 border-t border-slate-200">
+            <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-700 flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-amber-600" /> 3. Population Impact & Water Level
             </h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Affected People *
                 </label>
                 <input
@@ -407,12 +407,12 @@ export default function CreateIncidentPage() {
                   min={1}
                   value={affectedCount}
                   onChange={(e) => setAffectedCount(parseInt(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Displaced People *
                 </label>
                 <input
@@ -421,12 +421,12 @@ export default function CreateIncidentPage() {
                   min={0}
                   value={displacedCount}
                   onChange={(e) => setDisplacedCount(parseInt(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Casualties
                 </label>
                 <input
@@ -434,12 +434,12 @@ export default function CreateIncidentPage() {
                   min={0}
                   value={casualties}
                   onChange={(e) => setCasualties(parseInt(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Injured
                 </label>
                 <input
@@ -447,12 +447,12 @@ export default function CreateIncidentPage() {
                   min={0}
                   value={injured}
                   onChange={(e) => setInjured(parseInt(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Water Level (m)
                 </label>
                 <input
@@ -461,20 +461,20 @@ export default function CreateIncidentPage() {
                   min={0}
                   value={waterLevelMeters}
                   onChange={(e) => setWaterLevelMeters(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
             </div>
           </div>
 
           {/* Section 4: Photo / Imagery Attachment Preview */}
-          <div className="space-y-4 pt-4 border-t border-slate-800">
-            <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-300 flex items-center gap-1.5">
-              <Camera className="w-4 h-4 text-purple-400" /> 4. Field Imagery & Visual Verification
+          <div className="space-y-4 pt-4 border-t border-slate-200">
+            <h3 className="text-xs font-bold uppercase tracking-wider font-mono text-slate-700 flex items-center gap-1.5">
+              <Camera className="w-4 h-4 text-purple-600" /> 4. Field Imagery & Visual Verification
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
                 Image Attachment URL / Drone Photo
               </label>
               <input
@@ -482,13 +482,13 @@ export default function CreateIncidentPage() {
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://images.unsplash.com/..."
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500"
               />
             </div>
 
             {/* Quick Presets */}
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400">Presets:</span>
+              <span className="text-[11px] text-slate-600">Presets:</span>
               {SAMPLE_PHOTO_PRESETS.map((p) => (
                 <button
                   key={p.name}
@@ -496,8 +496,8 @@ export default function CreateIncidentPage() {
                   onClick={() => setImageUrl(p.url)}
                   className={`px-2 py-1 rounded-lg text-[10px] font-mono border transition-all ${
                     imageUrl === p.url
-                      ? 'bg-red-950 text-red-300 border-red-700'
-                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                      ? 'bg-red-50 text-red-700 border-red-300'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:text-slate-900'
                   }`}
                 >
                   {p.name}
@@ -507,14 +507,14 @@ export default function CreateIncidentPage() {
 
             {/* Live Image Preview */}
             {imageUrl && (
-              <div className="relative w-full h-44 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+              <div className="relative w-full h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={imageUrl}
                   alt="Incident Visual Evidence"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono bg-black/70 text-white backdrop-blur-sm">
+                <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900/80 text-white backdrop-blur-sm">
                   Field Evidence Attachment Preview
                 </div>
               </div>
@@ -522,22 +522,22 @@ export default function CreateIncidentPage() {
           </div>
 
           {/* Section 5: Reporter Contact & Submittal */}
-          <div className="space-y-4 pt-4 border-t border-slate-800">
+          <div className="space-y-4 pt-4 border-t border-slate-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Reported By (Current Operator)
                 </label>
                 <input
                   type="text"
                   disabled
                   value={currentUser.name}
-                  className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-xl text-xs text-slate-400 font-semibold cursor-not-allowed"
+                  className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-500 font-semibold cursor-not-allowed"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Emergency Callback Mobile (+880)
                 </label>
                 <input
@@ -545,7 +545,7 @@ export default function CreateIncidentPage() {
                   required
                   value={reporterPhone}
                   onChange={(e) => setReporterPhone(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-red-500"
                 />
               </div>
             </div>
@@ -553,14 +553,14 @@ export default function CreateIncidentPage() {
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-end gap-3">
               <Link
                 href="/incidents"
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 text-center transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-center transition-colors"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/60 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>Registering Incident & Calculating Priority...</>

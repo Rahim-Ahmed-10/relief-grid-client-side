@@ -54,7 +54,7 @@ const QUICK_JOIN_ROLES: {
     badge: 'Field Ops Center',
     demoEmail: 'coordinator@reliefgrid.bd',
     demoPassword: 'Coordinator@123',
-    color: 'bg-blue-950/40 border-blue-500/40 text-blue-300',
+    color: 'bg-blue-50/80 border-blue-200 hover:border-blue-300 text-blue-800',
     desc: 'Regional incident verification, priority scoring, and flotilla tasking.',
   },
   {
@@ -63,7 +63,7 @@ const QUICK_JOIN_ROLES: {
     badge: 'National Director',
     demoEmail: 'admin@reliefgrid.bd',
     demoPassword: 'Admin@123',
-    color: 'bg-red-950/40 border-red-500/40 text-red-300',
+    color: 'bg-red-50/80 border-red-200 hover:border-red-300 text-red-800',
     desc: 'Strategic inter-agency authority and platform security.',
   },
   {
@@ -73,7 +73,7 @@ const QUICK_JOIN_ROLES: {
     demoEmail: 'organization@reliefgrid.bd',
     demoPassword: 'Organization@123',
     organizationId: 'org-bdrcs-01',
-    color: 'bg-purple-950/40 border-purple-500/40 text-purple-300',
+    color: 'bg-purple-50/80 border-purple-200 hover:border-purple-300 text-purple-800',
     desc: 'Inventory consignments, warehouse dispatch, and zero over-allocation.',
   },
   {
@@ -82,7 +82,7 @@ const QUICK_JOIN_ROLES: {
     badge: 'School & Cyclone Shelter',
     demoEmail: 'shelter@reliefgrid.bd',
     demoPassword: 'Shelter@123',
-    color: 'bg-amber-950/40 border-amber-500/40 text-amber-300',
+    color: 'bg-amber-50/80 border-amber-200 hover:border-amber-300 text-amber-800',
     desc: 'Evacuee intake register, bed allocation, and humanitarian facilities safety.',
   },
   {
@@ -91,7 +91,7 @@ const QUICK_JOIN_ROLES: {
     badge: 'Rapid Rescue & First Aid',
     demoEmail: 'volunteer@reliefgrid.bd',
     demoPassword: 'Volunteer@123',
-    color: 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300',
+    color: 'bg-emerald-50/80 border-emerald-200 hover:border-emerald-300 text-emerald-800',
     desc: 'Swift rescue boat crew, emergency medical nursing, and food distribution.',
   },
 ];
@@ -113,7 +113,6 @@ export default function RegisterPage() {
   const [demoLoadingRole, setDemoLoadingRole] = useState<Role | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Quick 1-click demo login via JWT backend API
   const handleQuickJoin = async (item: (typeof QUICK_JOIN_ROLES)[number]) => {
     setErrorMessage(null);
     setDemoLoadingRole(item.role);
@@ -144,7 +143,6 @@ export default function RegisterPage() {
     }
   };
 
-  // Standard registration submit
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -197,24 +195,22 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center bg-slate-950 text-slate-100">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(220,38,38,0.1),transparent_70%)] pointer-events-none" />
-
+    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center bg-slate-50 text-slate-900">
       <div className="w-full max-w-4xl relative z-10 space-y-8">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5 mb-2 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-600 flex items-center justify-center text-white shadow-lg border border-red-500/30 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
               <Shield className="w-5 h-5" />
             </div>
-            <span className="text-2xl font-bold tracking-tight text-white">
-              Relief<span className="text-red-500">Grid</span>
+            <span className="text-2xl font-bold tracking-tight text-slate-900">
+              Relief<span className="text-red-600">Grid</span>
             </span>
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Register for ReliefGrid Disaster Network
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
             Join the national response ecosystem. Onboard as an authorized Emergency Coordinator,
             Relief Organization, Shelter Manager, Volunteer, or Administrator.
           </p>
@@ -223,25 +219,25 @@ export default function RegisterPage() {
         {/* ===================================================================
             SECTION 1: STANDARD REGISTRATION FORM (Connected to API)
         =================================================================== */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-red-400" />
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+              <UserCheck className="w-4 h-4 text-red-600" />
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
                 Official Responder Registration
               </h2>
             </div>
-            <span className="text-[11px] font-mono text-slate-400 bg-slate-950/80 border border-slate-800 px-2.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-mono text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full">
               JWT Protected API
             </span>
           </div>
 
           {/* Error Alert Message */}
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2.5 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <span className="font-semibold text-white">Registration Notice: </span>
+                <span className="font-semibold text-red-900">Registration Notice: </span>
                 <span>{errorMessage}</span>
               </div>
             </div>
@@ -251,7 +247,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Full Name */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -263,17 +259,17 @@ export default function RegisterPage() {
                     if (errorMessage) setErrorMessage(null);
                   }}
                   placeholder="e.g. Commander Rafiqul Hasan"
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                 />
               </div>
 
               {/* Official Email */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Official / Contact Email
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
@@ -285,18 +281,18 @@ export default function RegisterPage() {
                       if (errorMessage) setErrorMessage(null);
                     }}
                     placeholder="rafiqul.ops@modmr.gov.bd"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 font-mono"
                   />
                 </div>
               </div>
 
               {/* Phone Number */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Emergency Mobile Phone (+880)
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Phone className="w-4 h-4" />
                   </div>
                   <input
@@ -305,20 +301,20 @@ export default function RegisterPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+8801711223344"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 font-mono"
                   />
                 </div>
               </div>
 
               {/* District of Operation */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   District of Operation / Headquarters
                 </label>
                 <select
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                 >
                   {DISTRICT_OPTIONS.map((d) => (
                     <option key={d} value={d}>
@@ -330,13 +326,13 @@ export default function RegisterPage() {
 
               {/* Designated Role */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Designated Coordination Role
                 </label>
                 <select
                   value={selectedRole}
                   onChange={(e) => setSelectedRole(e.target.value as Role)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
+                  className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                 >
                   <option value="COORDINATOR">Emergency Coordinator (Regional Ops Commander)</option>
                   <option value="ADMIN">System Admin (National Director / MoDMR)</option>
@@ -348,11 +344,11 @@ export default function RegisterPage() {
 
               {/* Optional Organization ID */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Organization ID (Optional)
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Building2 className="w-4 h-4" />
                   </div>
                   <input
@@ -360,18 +356,18 @@ export default function RegisterPage() {
                     value={organizationId}
                     onChange={(e) => setOrganizationId(e.target.value)}
                     placeholder="e.g. org-bdrcs-01"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 font-mono"
                   />
                 </div>
               </div>
 
               {/* Password */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Create Password (min 6 characters)
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -383,18 +379,18 @@ export default function RegisterPage() {
                       if (errorMessage) setErrorMessage(null);
                     }}
                     placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 font-mono"
                   />
                 </div>
               </div>
 
               {/* Confirm Password */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Confirm Password
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -406,14 +402,14 @@ export default function RegisterPage() {
                       if (errorMessage) setErrorMessage(null);
                     }}
                     placeholder="••••••••••••"
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 font-mono"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 font-mono"
                   />
                 </div>
               </div>
             </div>
 
             {/* Terms notice */}
-            <p className="text-[11px] text-slate-400 leading-relaxed pt-2">
+            <p className="text-[11px] text-slate-500 leading-relaxed pt-2">
               By registering, you commit to upholding the humanitarian principles of impartiality,
               accurate capacity reporting, and zero diversion of emergency relief goods under Bangladesh
               Disaster Management regulations.
@@ -423,7 +419,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading || demoLoadingRole !== null}
-              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-lg shadow-red-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -440,9 +436,9 @@ export default function RegisterPage() {
           </form>
 
           {/* Toggle link to Login */}
-          <div className="mt-4 pt-4 border-t border-slate-800 text-center text-xs text-slate-400">
+          <div className="mt-4 pt-4 border-t border-slate-200 text-center text-xs text-slate-600">
             Already hold an authorized responder credential?{' '}
-            <Link href="/login" className="font-semibold text-red-400 hover:text-red-300 underline">
+            <Link href="/login" className="font-semibold text-red-600 hover:text-red-700 underline">
               Sign In to Your Account
             </Link>
           </div>
@@ -451,15 +447,15 @@ export default function RegisterPage() {
         {/* ===================================================================
             SECTION 2: ONE-CLICK QUICK JOIN DEMO BUTTONS (via JWT API)
         =================================================================== */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+              <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider font-mono">
                 Instant Quick-Join Demo Access
               </h2>
             </div>
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-semibold">
               JWT Backend Authenticated
             </span>
           </div>
@@ -473,16 +469,16 @@ export default function RegisterPage() {
                   type="button"
                   disabled={demoLoadingRole !== null || isLoading}
                   onClick={() => handleQuickJoin(item)}
-                  className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between hover:scale-[1.02] shadow-sm disabled:opacity-60 ${item.color}`}
+                  className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between hover:scale-[1.02] shadow-2xs disabled:opacity-60 ${item.color}`}
                 >
                   <div>
-                    <div className="font-bold text-white text-xs">{item.label}</div>
-                    <div className="text-[10px] text-slate-300 font-mono mt-0.5">{item.badge}</div>
-                    <div className="text-[10px] text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                    <div className="font-bold text-slate-900 text-xs">{item.label}</div>
+                    <div className="text-[10px] text-slate-600 font-mono mt-0.5">{item.badge}</div>
+                    <div className="text-[10px] text-slate-600 mt-2 line-clamp-2 leading-relaxed">
                       {item.desc}
                     </div>
                   </div>
-                  <div className="pt-2 mt-2 border-t border-slate-800/60 text-[11px] font-bold text-white flex items-center justify-between">
+                  <div className="pt-2 mt-2 border-t border-slate-200 text-[11px] font-bold text-slate-900 flex items-center justify-between">
                     {isRoleLoading ? (
                       <>
                         <span>Signing in...</span>

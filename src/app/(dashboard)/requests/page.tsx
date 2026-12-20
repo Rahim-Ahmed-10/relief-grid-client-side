@@ -265,9 +265,9 @@ export default function EmergencyRequestsPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Toast Alert */}
       {globalToast && (
-        <div className="p-3.5 rounded-2xl bg-emerald-950 border border-emerald-500/50 text-emerald-200 text-xs font-mono flex items-center justify-between shadow-xl">
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono flex items-center justify-between shadow-sm">
           <span>{globalToast}</span>
-          <button onClick={() => setGlobalToast(null)} className="text-emerald-400 hover:text-white">
+          <button onClick={() => setGlobalToast(null)} className="text-emerald-700 hover:text-emerald-950">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -277,22 +277,22 @@ export default function EmergencyRequestsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <HeartHandshake className="w-4 h-4 text-amber-500" />
-            <span className="text-xs font-mono uppercase font-bold text-amber-400 tracking-wider">
+            <HeartHandshake className="w-4 h-4 text-amber-600" />
+            <span className="text-xs font-mono uppercase font-bold text-amber-700 tracking-wider">
               Citizen & Community Pipeline
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Emergency Assistance Requests
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Priority-ranked community requests with automated duplicate detection and stock-validated resource allocation.
           </p>
         </div>
 
         <Link
           href="/request-relief"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-950/50 transition-all hover:scale-[1.02] flex-shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all hover:scale-[1.02] flex-shrink-0"
         >
           <Plus className="w-4 h-4" />
           Submit Relief Request
@@ -301,9 +301,9 @@ export default function EmergencyRequestsPage() {
 
       {/* Duplicate Alert Bar if duplicates exist */}
       {duplicateMap.size > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-amber-300">
-            <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-amber-800">
+            <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
             <span>
               <strong>Duplicate Warning Alert:</strong> {duplicateMap.size} emergency requests match
               existing telephone numbers or local addresses.
@@ -313,8 +313,8 @@ export default function EmergencyRequestsPage() {
             onClick={() => setOnlyDuplicates(!onlyDuplicates)}
             className={`px-3 py-1.5 rounded-xl font-bold font-mono text-xs transition-all flex items-center gap-1.5 ${
               onlyDuplicates
-                ? 'bg-amber-500 text-slate-950'
-                : 'bg-amber-950/80 text-amber-300 border border-amber-600 hover:bg-amber-900'
+                ? 'bg-amber-600 text-white'
+                : 'bg-white text-amber-800 border border-amber-300 hover:bg-amber-100'
             }`}
           >
             <Copy className="w-3.5 h-3.5" />
@@ -324,7 +324,7 @@ export default function EmergencyRequestsPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -333,7 +333,7 @@ export default function EmergencyRequestsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by requester name, phone, district, or needs..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+              className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500"
             />
           </div>
 
@@ -341,7 +341,7 @@ export default function EmergencyRequestsPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -355,7 +355,7 @@ export default function EmergencyRequestsPage() {
             <select
               value={selectedUrgency}
               onChange={(e) => setSelectedUrgency(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-amber-500"
             >
               <option value="ALL">All Urgency Levels</option>
               <option value="CRITICAL">Critical (Rooftop / Imminent)</option>
@@ -366,14 +366,14 @@ export default function EmergencyRequestsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 text-[11px]">Status:</span>
+              <span className="text-slate-600 text-[11px]">Status:</span>
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none"
+                className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-amber-500"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="PENDING">Pending Triage</option>
@@ -386,11 +386,11 @@ export default function EmergencyRequestsPage() {
 
             <div className="flex items-center gap-1.5">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-slate-400 text-[11px]">Sort:</span>
+              <span className="text-slate-600 text-[11px]">Sort:</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none font-medium"
+                className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none font-medium"
               >
                 <option value="priority_desc">Priority (Highest First)</option>
                 <option value="priority_asc">Priority (Lowest First)</option>
@@ -400,8 +400,8 @@ export default function EmergencyRequestsPage() {
             </div>
           </div>
 
-          <div className="text-slate-400 font-mono text-[11px]">
-            Showing <strong className="text-white">{filteredRequests.length}</strong> relief requests
+          <div className="text-slate-600 font-mono text-[11px]">
+            Showing <strong className="text-slate-900">{filteredRequests.length}</strong> relief requests
           </div>
         </div>
       </div>
@@ -415,16 +415,16 @@ export default function EmergencyRequestsPage() {
           return (
             <div
               key={req.id}
-              className={`p-5 rounded-2xl border transition-all shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+              className={`p-5 rounded-2xl border transition-all shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
                 duplicate
-                  ? 'bg-slate-900/90 border-amber-500/40 hover:border-amber-500'
-                  : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                  ? 'bg-white border-amber-300 hover:border-amber-400'
+                  : 'bg-white border-slate-200 hover:border-slate-300'
               }`}
             >
               {/* Left Details */}
               <div className="space-y-2 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-slate-800 text-amber-300 border border-slate-700">
+                  <span className="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
                     {req.category.replace(/_/g, ' ')}
                   </span>
 
@@ -434,13 +434,13 @@ export default function EmergencyRequestsPage() {
                     Prio {req.priorityScore} • {badge.label}
                   </span>
 
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-950 text-slate-300 border border-slate-800">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                     Status: {req.status}
                   </span>
 
                   {/* Duplicate warning badge */}
                   {duplicate && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950 text-amber-400 border border-amber-600 flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1">
                       <Copy className="w-3 h-3" />
                       Suspected Duplicate ({duplicate.reason})
                     </span>
@@ -448,23 +448,23 @@ export default function EmergencyRequestsPage() {
                 </div>
 
                 <div>
-                  <div className="text-sm font-bold text-white flex items-center gap-2">
+                  <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <span>{req.requesterName}</span>
-                    <span className="text-xs font-mono text-slate-400">({req.requesterPhone})</span>
+                    <span className="text-xs font-mono text-slate-500">({req.requesterPhone})</span>
                   </div>
-                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                     {req.details}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-1">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-red-400" />
+                    <MapPin className="w-3.5 h-3.5 text-red-600" />
                     {req.location.upazila}, {req.location.district}
                   </span>
                   <span>•</span>
                   <span>
-                    Affected: <strong className="text-white font-mono">{req.affectedPeopleCount} people</strong>
+                    Affected: <strong className="text-slate-900 font-mono">{req.affectedPeopleCount} people</strong>
                     {req.infantsCount ? ` (${req.infantsCount} infants)` : ''}
                     {req.elderlyCount ? ` (${req.elderlyCount} elderly)` : ''}
                   </span>
@@ -477,11 +477,11 @@ export default function EmergencyRequestsPage() {
               </div>
 
               {/* Right Operational Controls */}
-              <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-800 flex-shrink-0">
+              <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-200 flex-shrink-0">
                 {/* Allocate Button */}
                 <button
                   onClick={() => handleOpenAllocationModal(req)}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/50 transition-all hover:scale-[1.02]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all hover:scale-[1.02]"
                 >
                   <Box className="w-3.5 h-3.5" />
                   Allocate Relief Stock
@@ -489,11 +489,11 @@ export default function EmergencyRequestsPage() {
 
                 {/* Status Dropdown */}
                 <div className="flex items-center gap-1.5 text-xs w-full sm:w-auto">
-                  <span className="text-slate-400 text-[10px]">Update:</span>
+                  <span className="text-slate-500 text-[10px]">Update:</span>
                   <select
                     value={req.status}
                     onChange={(e) => handleStatusChange(req.id, e.target.value as RequestStatus)}
-                    className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 focus:outline-none"
+                    className="px-2 py-1 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-amber-500"
                   >
                     <option value="PENDING">PENDING</option>
                     <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
@@ -512,25 +512,25 @@ export default function EmergencyRequestsPage() {
           RESOURCE ALLOCATION MODAL (WITH REAL-TIME OVER-ALLOCATION VALIDATION)
       ===================================================================== */}
       {allocatingRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative space-y-5 animate-scaleUp">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative space-y-5 animate-scaleUp">
             {/* Modal Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-slate-800">
+            <div className="flex items-start justify-between pb-3 border-b border-slate-200">
               <div>
-                <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">
+                <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider">
                   Direct Stock Allocation
                 </span>
-                <h3 className="text-lg font-bold text-white tracking-tight">
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                   Allocate Supplies for Request #{allocatingRequest.id}
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Requester: {allocatingRequest.requesterName} ({allocatingRequest.affectedPeopleCount} people)
                 </p>
               </div>
 
               <button
                 onClick={() => setAllocatingRequest(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -541,8 +541,8 @@ export default function EmergencyRequestsPage() {
               <div
                 className={`p-3 rounded-xl text-xs font-mono ${
                   modalFeedback.type === 'error'
-                    ? 'bg-red-950 border border-red-500/50 text-red-300'
-                    : 'bg-emerald-950 border border-emerald-500/50 text-emerald-300'
+                    ? 'bg-red-50 border border-red-200 text-red-700'
+                    : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
                 }`}
               >
                 {modalFeedback.message}
@@ -552,13 +552,13 @@ export default function EmergencyRequestsPage() {
             <form onSubmit={handleExecuteAllocation} className="space-y-4">
               {/* Select Resource from Inventory */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Select Warehouse Stockpile *
                 </label>
                 <select
                   value={selectedResourceId}
                   onChange={(e) => setSelectedResourceId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-medium"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-emerald-500 font-medium"
                 >
                   {resources.map((res) => (
                     <option key={res.id} value={res.id}>
@@ -570,27 +570,27 @@ export default function EmergencyRequestsPage() {
 
               {/* Real-Time Stock Status Card */}
               {targetResource && (
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Total Warehouse Stock:</span>
-                    <span className="font-mono text-white">{targetResource.totalQuantity} {targetResource.unit}</span>
+                    <span className="text-slate-500">Total Warehouse Stock:</span>
+                    <span className="font-mono text-slate-900">{targetResource.totalQuantity} {targetResource.unit}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Currently Available:</span>
-                    <strong className="font-mono text-emerald-400 text-sm">
+                    <span className="text-slate-500">Currently Available:</span>
+                    <strong className="font-mono text-emerald-700 text-sm">
                       {targetResource.availableQuantity} {targetResource.unit}
                     </strong>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Depot Location:</span>
-                    <span className="text-slate-300 font-mono text-[11px]">{targetResource.warehouseLocation.address}</span>
+                    <span className="text-slate-500">Depot Location:</span>
+                    <span className="text-slate-700 font-mono text-[11px]">{targetResource.warehouseLocation.address}</span>
                   </div>
                 </div>
               )}
 
               {/* Quantity to Allocate */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Quantity to Dispatch ({targetResource?.unit || 'units'}) *
                 </label>
                 <input
@@ -599,14 +599,14 @@ export default function EmergencyRequestsPage() {
                   required
                   value={allocationQuantity}
                   onChange={(e) => setAllocationQuantity(parseInt(e.target.value) || 0)}
-                  className={`w-full px-3 py-2 bg-slate-950 border rounded-xl text-xs font-mono text-white focus:outline-none ${
-                    isOverAllocated ? 'border-red-500 focus:border-red-500' : 'border-slate-700 focus:border-emerald-500'
+                  className={`w-full px-3 py-2 bg-white border rounded-xl text-xs font-mono text-slate-900 focus:outline-none ${
+                    isOverAllocated ? 'border-red-500 focus:border-red-500' : 'border-slate-300 focus:border-emerald-500'
                   }`}
                 />
 
                 {/* Over-allocation warning */}
                 {isOverAllocated && targetResource && (
-                  <p className="text-[11px] font-mono text-red-400 mt-1.5 flex items-center gap-1 font-bold">
+                  <p className="text-[11px] font-mono text-red-600 mt-1.5 flex items-center gap-1 font-bold">
                     <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
                     Over-allocation Blocked: Requested {allocationQuantity} {targetResource.unit}, but only {targetResource.availableQuantity} {targetResource.unit} exist in warehouse!
                   </p>
@@ -622,8 +622,8 @@ export default function EmergencyRequestsPage() {
                     onClick={() => setTransportMode(mode)}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center ${
                       transportMode === mode
-                        ? 'bg-emerald-950 text-emerald-300 border-emerald-500'
-                        : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-400'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:text-slate-900'
                     }`}
                   >
                     {mode === 'BOAT' ? '🚤 Boat Flotilla' : mode === 'TRUCK' ? '🚚 Relief Truck' : '🚶 On Foot Squad'}
@@ -633,7 +633,7 @@ export default function EmergencyRequestsPage() {
 
               {/* Notes */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Convoy Dispatch Notes
                 </label>
                 <input
@@ -641,7 +641,7 @@ export default function EmergencyRequestsPage() {
                   value={allocationNotes}
                   onChange={(e) => setAllocationNotes(e.target.value)}
                   placeholder="e.g. Dispatched via Sylhet Highway to Ghat 4"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -650,14 +650,14 @@ export default function EmergencyRequestsPage() {
                 <button
                   type="button"
                   onClick={() => setAllocatingRequest(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:text-white"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isOverAllocated || allocationQuantity <= 0 || isSubmittingAlloc}
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-950/60 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                 >
                   {isSubmittingAlloc ? 'Allocating...' : 'Confirm Allocation & Deduct Stock'}
                 </button>

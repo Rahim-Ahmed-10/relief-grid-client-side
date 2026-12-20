@@ -121,11 +121,11 @@ const DASHBOARD_NAV: { category: string; items: NavItem[] }[] = [
 ];
 
 const ROLES_SELECT: { role: Role; label: string; badge: string; color: string }[] = [
-  { role: 'ADMIN', label: 'System Admin', badge: 'MoDMR National Director', color: 'bg-red-500/20 text-red-400 border-red-500/30' },
-  { role: 'COORDINATOR', label: 'Emergency Coordinator', badge: 'Regional Ops Commander', color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' },
-  { role: 'ORGANIZATION', label: 'Relief Organization', badge: 'BDRCS / BRAC Partner', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' },
-  { role: 'SHELTER_MANAGER', label: 'Shelter Manager', badge: 'Cyclone Killa Commander', color: 'bg-amber-500/20 text-amber-400 border-amber-500/30' },
-  { role: 'VOLUNTEER', label: 'Frontline Volunteer', badge: 'Rapid Rescue Swimmer', color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' },
+  { role: 'ADMIN', label: 'System Admin', badge: 'MoDMR National Director', color: 'bg-red-50 text-red-700 border-red-200' },
+  { role: 'COORDINATOR', label: 'Emergency Coordinator', badge: 'Regional Ops Commander', color: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { role: 'ORGANIZATION', label: 'Relief Organization', badge: 'BDRCS / BRAC Partner', color: 'bg-purple-50 text-purple-700 border-purple-200' },
+  { role: 'SHELTER_MANAGER', label: 'Shelter Manager', badge: 'Cyclone Killa Commander', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+  { role: 'VOLUNTEER', label: 'Frontline Volunteer', badge: 'Rapid Rescue Swimmer', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
 ];
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
@@ -204,59 +204,59 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   }, [emergencyRequests, incidents, activityLogs]);
 
   return (
-    <div className="min-h-screen flex bg-slate-950 text-slate-100 font-sans selection:bg-red-600 selection:text-white">
+    <div className="min-h-screen flex bg-slate-50 text-slate-900 font-sans selection:bg-red-600 selection:text-white">
       {/* ===================================================================
           1. RESPONSIVE SIDEBAR
       =================================================================== */}
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-950 border-r border-slate-800 flex flex-col justify-between transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-slate-200 flex flex-col justify-between shadow-sm transition-transform duration-200 ease-in-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex flex-col flex-1 min-h-0">
           {/* Sidebar Brand Header */}
-          <div className="h-16 px-5 border-b border-slate-800 flex items-center justify-between">
+          <div className="h-16 px-5 border-b border-slate-200 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-amber-600 flex items-center justify-center text-white shadow-md border border-red-500/30 group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
                 <Shield className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base font-bold text-white tracking-tight">
-                    Relief<span className="text-red-500">Grid</span>
+                  <span className="text-base font-bold text-slate-900 tracking-tight">
+                    Relief<span className="text-red-600">Grid</span>
                   </span>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-red-950 text-red-400 border border-red-800/60">
+                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-red-50 text-red-700 border border-red-200">
                     OPS
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-400 font-medium">Command Dashboard</div>
+                <div className="text-[10px] text-slate-500 font-medium">Command Dashboard</div>
               </div>
             </Link>
 
             <button
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+              className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* Active Operational Context Banner */}
-          <div className="px-4 py-2.5 bg-slate-900/60 border-b border-slate-800/80 text-xs">
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 font-mono text-[11px] text-emerald-400 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="flex items-center gap-1.5 font-mono text-[11px] text-emerald-700 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 COMMAND GRID LIVE
               </span>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[10px] text-slate-500 font-mono">
                 {stats.activeIncidents} Active
               </span>
             </div>
@@ -274,7 +274,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
               return (
                 <div key={group.category} className="space-y-1">
-                  <div className="px-3 text-[10px] font-bold font-mono uppercase tracking-wider text-slate-400 mb-1">
+                  <div className="px-3 text-[10px] font-bold font-mono uppercase tracking-wider text-slate-500 mb-1">
                     {group.category}
                   </div>
                   {visibleItems.map((item) => {
@@ -288,16 +288,16 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         onClick={() => setSidebarOpen(false)}
                         className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                           isActive
-                            ? 'bg-red-600 text-white font-semibold shadow-sm shadow-red-900/30'
-                            : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+                            ? 'bg-red-600 text-white font-semibold shadow-sm'
+                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                          <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-500'}`} />
                           <span>{item.label}</span>
                         </div>
                         {item.badge && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 text-slate-700">
                             {item.badge}
                           </span>
                         )}
@@ -311,25 +311,25 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Sidebar Footer: Active User & Role Controls */}
-        <div className="p-3 border-t border-slate-800 bg-slate-900/50 space-y-2">
+        <div className="p-3 border-t border-slate-200 bg-slate-50 space-y-2">
           {/* Active Role Card */}
-          <div className={`p-2.5 rounded-xl border ${roleConfig.color} bg-slate-950/80`}>
+          <div className={`p-2.5 rounded-xl border ${roleConfig.color} bg-white shadow-2xs`}>
             <div className="flex items-center justify-between text-[10px] font-mono uppercase font-bold tracking-wider mb-1">
               <span>Operating Role</span>
-              <span className="text-red-400 font-bold">{currentRole}</span>
+              <span className="text-red-600 font-bold">{currentRole}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
                 {currentUser.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
                 ) : (
-                  <UserCheck className="w-3.5 h-3.5 text-white" />
+                  <UserCheck className="w-3.5 h-3.5 text-slate-700" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-white truncate">{user?.name || currentUser.name}</div>
-                <div className="text-[10px] text-slate-400 truncate">{user?.district || currentUser.badge || currentUser.district}</div>
+                <div className="text-xs font-bold text-slate-900 truncate">{user?.name || currentUser.name}</div>
+                <div className="text-[10px] text-slate-500 truncate">{user?.district || currentUser.badge || currentUser.district}</div>
               </div>
             </div>
           </div>
@@ -338,17 +338,17 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           <div className="grid grid-cols-2 gap-2 text-xs">
             <a
               href="tel:999"
-              className="py-1.5 px-2 rounded-lg bg-red-950/60 hover:bg-red-900/60 border border-red-800/60 text-red-300 font-mono font-bold text-center flex items-center justify-center gap-1"
+              className="py-1.5 px-2 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-mono font-bold text-center flex items-center justify-center gap-1"
             >
-              <PhoneCall className="w-3 h-3 text-red-400" />
+              <PhoneCall className="w-3 h-3 text-red-600" />
               999 Call
             </a>
             <Link
               href="/"
-              className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-center flex items-center justify-center gap-1"
+              className="py-1.5 px-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 font-medium text-center flex items-center justify-center gap-1"
             >
               Public Site
-              <ExternalLink className="w-3 h-3 text-slate-400" />
+              <ExternalLink className="w-3 h-3 text-slate-500" />
             </Link>
           </div>
 
@@ -358,7 +358,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               logout();
               router.push('/login');
             }}
-            className="w-full py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-red-950/80 border border-slate-800 hover:border-red-800/60 text-slate-400 hover:text-red-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            className="w-full py-1.5 px-2 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-600 hover:text-red-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out of Ops</span>
@@ -371,12 +371,12 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       =================================================================== */}
       <div className="flex-1 flex flex-col min-w-0 lg:pl-72">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shadow-2xs">
           {/* Left: Mobile Toggle & Page Context */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900"
+              className="lg:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               aria-label="Open sidebar menu"
             >
               <Menu className="w-5 h-5" />
@@ -384,16 +384,16 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-white tracking-tight">
+                <span className="text-sm font-bold text-slate-900 tracking-tight">
                   National Response Operations Center
                 </span>
-                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-red-950 text-red-400 border border-red-900/60">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
+                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-red-50 text-red-700 border border-red-200 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                   LEVEL 3 INUNDATION
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 hidden sm:block">
-                Sylhet, Sunamganj, Feni, Kurigram & Coastal Relief Corridors
+              <p className="text-[11px] text-slate-500 hidden sm:block">
+                Sylhet, Sunamganj, Feni, Kurigram &amp; Coastal Relief Corridors
               </p>
             </div>
           </div>
@@ -407,29 +407,29 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                   setRoleDropdownOpen(!roleDropdownOpen);
                   setNotificationsOpen(false);
                 }}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${roleConfig.color} hover:brightness-110`}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all ${roleConfig.color} hover:brightness-95 shadow-2xs`}
                 title="Switch Operational Role"
               >
                 <Radio className="w-3.5 h-3.5 animate-pulse" />
                 <span className="hidden sm:inline font-mono text-[10px] uppercase opacity-75">Role:</span>
-                <span className="text-white font-bold">{currentRole}</span>
+                <span className="text-slate-900 font-bold">{currentRole}</span>
                 <ChevronDown className="w-3.5 h-3.5 opacity-70" />
               </button>
 
               {roleDropdownOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setRoleDropdownOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl p-2 z-50 text-slate-100">
-                    <div className="px-3 py-2 border-b border-slate-800">
-                      <div className="text-xs font-bold text-white">Switch Operational Perspective</div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                  <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white shadow-xl p-2 z-50 text-slate-900">
+                    <div className="px-3 py-2 border-b border-slate-200">
+                      <div className="text-xs font-bold text-slate-900">Switch Operational Perspective</div>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         Navigation, store validation, and KPIs reconfigure instantly.
                       </p>
                     </div>
                     <div className="py-1 space-y-1">
                       {ROLES_SELECT.map((r) => {
                         const isCurrent = r.role === currentRole;
-                        const user = DEFAULT_USERS[r.role];
+                        const defaultUser = DEFAULT_USERS[r.role];
                         return (
                           <button
                             key={r.role}
@@ -439,18 +439,18 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                             }}
                             className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-start gap-2.5 ${
                               isCurrent
-                                ? 'bg-slate-800 text-white border border-slate-700'
-                                : 'hover:bg-slate-800/60 text-slate-300'
+                                ? 'bg-slate-100 text-slate-900 border border-slate-200'
+                                : 'hover:bg-slate-50 text-slate-700'
                             }`}
                           >
-                            <span className={`w-2 h-2 rounded-full mt-1.5 ${isCurrent ? 'bg-red-400' : 'bg-slate-600'}`} />
+                            <span className={`w-2 h-2 rounded-full mt-1.5 ${isCurrent ? 'bg-red-600' : 'bg-slate-400'}`} />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between">
-                                <span className="font-bold text-white">{r.label}</span>
-                                {isCurrent && <span className="text-[10px] font-mono text-red-400 font-bold">ACTIVE</span>}
+                                <span className="font-bold text-slate-900">{r.label}</span>
+                                {isCurrent && <span className="text-[10px] font-mono text-red-600 font-bold">ACTIVE</span>}
                               </div>
-                              <p className="text-[11px] text-slate-400 truncate">{user.name}</p>
-                              <p className="text-[10px] text-slate-400">{r.badge}</p>
+                              <p className="text-[11px] text-slate-600 truncate">{defaultUser.name}</p>
+                              <p className="text-[10px] text-slate-500">{r.badge}</p>
                             </div>
                           </button>
                         );
@@ -468,7 +468,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                   setNotificationsOpen(!notificationsOpen);
                   setRoleDropdownOpen(false);
                 }}
-                className="relative p-2 rounded-xl text-slate-300 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors"
+                className="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors"
                 aria-label="View notifications"
               >
                 <Bell className="w-4 h-4" />
@@ -482,13 +482,13 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               {notificationsOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setNotificationsOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl p-3 z-50 text-slate-100">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 bg-white shadow-xl p-3 z-50 text-slate-900">
+                    <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                       <div className="flex items-center gap-1.5">
-                        <Bell className="w-4 h-4 text-red-400" />
-                        <span className="text-xs font-bold text-white">Operations Priority Alerts</span>
+                        <Bell className="w-4 h-4 text-red-600" />
+                        <span className="text-xs font-bold text-slate-900">Operations Priority Alerts</span>
                       </div>
-                      <span className="text-[10px] font-mono font-semibold text-slate-400">
+                      <span className="text-[10px] font-mono font-semibold text-slate-500">
                         {notifications.length} Unresolved
                       </span>
                     </div>
@@ -499,26 +499,26 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                           key={item.id}
                           className={`p-2.5 rounded-xl border text-xs ${
                             item.type === 'critical'
-                              ? 'bg-red-950/40 border-red-500/30'
+                              ? 'bg-red-50 border-red-200'
                               : item.type === 'alert'
-                              ? 'bg-amber-950/40 border-amber-500/30'
-                              : 'bg-slate-950/60 border-slate-800'
+                              ? 'bg-amber-50 border-amber-200'
+                              : 'bg-slate-50 border-slate-200'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <span className="font-bold text-white text-[11px] truncate">{item.title}</span>
-                            <span className="text-[9px] font-mono text-slate-400">{item.time}</span>
+                            <span className="font-bold text-slate-900 text-[11px] truncate">{item.title}</span>
+                            <span className="text-[9px] font-mono text-slate-500">{item.time}</span>
                           </div>
-                          <p className="text-[11px] text-slate-300 leading-snug">{item.desc}</p>
+                          <p className="text-[11px] text-slate-600 leading-snug">{item.desc}</p>
                         </div>
                       ))}
                     </div>
 
-                    <div className="pt-2 border-t border-slate-800 text-center">
+                    <div className="pt-2 border-t border-slate-200 text-center">
                       <Link
                         href="/dashboard#audit"
                         onClick={() => setNotificationsOpen(false)}
-                        className="text-[11px] font-semibold text-red-400 hover:text-red-300"
+                        className="text-[11px] font-semibold text-red-600 hover:text-red-700"
                       >
                         View Full Master Audit Log Feed →
                       </Link>
@@ -529,25 +529,25 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
 
             {/* User Profile Pill & Topbar Sign Out */}
-            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-800">
-              <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden">
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
+              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
                 {currentUser.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
                 ) : (
-                  <UserCheck className="w-4 h-4 text-white" />
+                  <UserCheck className="w-4 h-4 text-slate-700" />
                 )}
               </div>
               <div className="text-left text-xs leading-tight">
-                <div className="font-bold text-white truncate max-w-[120px]">{user?.name ? user.name.split(' ')[0] : currentUser.name.split(' ')[0]}</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate max-w-[120px]">{user?.role?.toUpperCase() || currentRole}</div>
+                <div className="font-bold text-slate-900 truncate max-w-[120px]">{user?.name ? user.name.split(' ')[0] : currentUser.name.split(' ')[0]}</div>
+                <div className="text-[10px] text-slate-500 font-mono truncate max-w-[120px]">{user?.role?.toUpperCase() || currentRole}</div>
               </div>
               <button
                 onClick={() => {
                   logout();
                   router.push('/login');
                 }}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-colors ml-1"
+                className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors ml-1"
                 title="Sign Out of Operations"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -557,7 +557,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Dashboard Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-slate-950">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 bg-slate-50">{children}</main>
       </div>
     </div>
   );
@@ -565,7 +565,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-slate-100" />}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 text-slate-900" />}>
       <DashboardLayoutContent>{children}</DashboardLayoutContent>
     </Suspense>
   );
