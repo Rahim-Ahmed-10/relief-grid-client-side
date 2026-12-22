@@ -107,6 +107,16 @@ const DEMO_ROLES: DemoRoleConfig[] = [
   },
 ];
 
+function formatNetworkError(err: unknown, fallback: string): string {
+  if (err instanceof TypeError && /fetch/i.test(err.message)) {
+    return 'Cannot connect to the backend API (http://localhost:5000). Verify the Express server is running and CORS/NEXT_PUBLIC_API_URL are configured.';
+  }
+  if (err instanceof Error && err.message) {
+    return err.message;
+  }
+  return fallback;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { login, demoLogin } = useAuth();
@@ -143,15 +153,17 @@ export default function LoginPage() {
       if (res.success && res.token && res.user) {
         setAuthSession(res.user, res.token);
         router.push('/dashboard');
-      } else {
-        setErrorMessage(
-          res.message || `Demo authentication failed for ${item.title}.`
-        );
-        setDemoLoadingRole(null);
+        return;
       }
+
+      setErrorMessage(
+        res.message || `Demo authentication failed for ${item.title}.`
+      );
+      setDemoLoadingRole(null);
     } catch (err) {
-      console.error('Demo login error:', err);
-      setErrorMessage('Unable to reach backend authentication server.');
+      setErrorMessage(
+        formatNetworkError(err, 'Unable to reach backend authentication server.')
+      );
       setDemoLoadingRole(null);
     }
   };
@@ -179,15 +191,17 @@ export default function LoginPage() {
       if (res.success && res.token && res.user) {
         setAuthSession(res.user, res.token);
         router.push('/dashboard');
-      } else {
-        setErrorMessage(
-          res.message || 'Authentication failed. Please check your credentials.'
-        );
-        setIsLoading(false);
+        return;
       }
+
+      setErrorMessage(
+        res.message || 'Authentication failed. Please check your credentials.'
+      );
+      setIsLoading(false);
     } catch (err) {
-      console.error('Login submit error:', err);
-      setErrorMessage('An unexpected error occurred during login. Please try again.');
+      setErrorMessage(
+        formatNetworkError(err, 'An unexpected error occurred during login. Please try again.')
+      );
       setIsLoading(false);
     }
   };
@@ -214,9 +228,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* ===================================================================
-            SECTION 1: STANDARD EMAIL & PASSWORD FORM (Connected to API)
-        =================================================================== */}
+        {/* SECTION 1: STANDARD EMAIL & PASSWORD FORM */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
@@ -230,9 +242,11 @@ export default function LoginPage() {
             </span>
           </div>
 
-          {/* Error Alert Message */}
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2.5 animate-fadeIn">
+            <div
+              role="alert"
+              className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2.5 animate-fadeIn"
+            >
               <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
                 <span className="font-semibold text-red-900">Authentication Notice: </span>
@@ -243,7 +257,6 @@ export default function LoginPage() {
 
           <form onSubmit={handleStandardSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Email Address */}
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Official Email Address
@@ -266,7 +279,6 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Password */}
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1.5">
                   Secure Password
@@ -290,7 +302,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Quick Auto-Fill Pre-Seeded Credentials */}
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-1.5 text-slate-600">
                 <KeyRound className="w-3.5 h-3.5 text-amber-600" />
@@ -335,7 +346,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Remember Me & Helpline */}
             <div className="flex items-center justify-between text-xs text-slate-600">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -355,7 +365,6 @@ export default function LoginPage() {
               </a>
             </div>
 
-            {/* Submit Button with Loading Spinner */}
             <button
               type="submit"
               disabled={isLoading || demoLoadingRole !== null}
@@ -375,7 +384,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Toggle link to Register */}
           <div className="mt-4 pt-4 border-t border-slate-200 text-center text-xs text-slate-600">
             Don&apos;t have an operational account yet?{' '}
             <Link href="/register" className="font-semibold text-red-600 hover:text-red-700 underline">
@@ -384,9 +392,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* ===================================================================
-            SECTION 2: ONE-CLICK DEMO LOGIN (All 5 Roles via JWT API)
-        =================================================================== */}
+        {/* SECTION 2: ONE-CLICK DEMO LOGIN */}
         <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
@@ -457,7 +463,6 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Emergency Info Footer */}
         <div className="text-center text-xs text-slate-500">
           Official Bangladesh Disaster Response Network • 24/7 Security Auditing Enabled
         </div>
